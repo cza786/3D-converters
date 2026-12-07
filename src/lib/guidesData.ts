@@ -55,7 +55,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
         bullets: [
           'Required for native iOS AR Quick Look and Shopify AR previews on Safari.',
           'Supports metallic/roughness PBR workflows when exported with Apple Quick Look compatibility presets.',
-          'Can be generated directly from an existing GLB asset inside the browser using 3DShift.',
+          'Can be generated directly from an existing GLB asset inside the browser using Quick3DConvert.',
         ],
       },
       {
@@ -101,7 +101,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
       {
         heading: 'Supporting Both Android and iOS Storefronts',
         paragraphs: [
-          'Because Android devices use GLB (via Google Scene Viewer or WebXR) while Apple devices require USDZ, serving both formats ensures every shopper gets native AR. With 3DShift, you can inspect your GLB in the 3D viewport, choose 1024px texture resolution, and export a Quick Look-ready USDZ in seconds.',
+          'Because Android devices use GLB (via Google Scene Viewer or WebXR) while Apple devices require USDZ, serving both formats ensures every shopper gets native AR. With Quick3DConvert, you can inspect your GLB in the 3D viewport, choose 1024px texture resolution, and export a Quick Look-ready USDZ in seconds.',
         ],
       },
     ],
@@ -122,7 +122,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
         heading: '1. Flat or Faceted Shading on OBJ Meshes',
         paragraphs: [
           'Many CAD and 3D-scan exports omit vertex normal records (vn) from .obj files to save space. Without vertex normals, WebGL cannot interpolate surface curvature smoothly.',
-          '3DShift automatically detects missing vertex normals during parsing and computes smooth vertex normals before writing the binary GLB buffer.',
+          'Quick3DConvert automatically detects missing vertex normals during parsing and computes smooth vertex normals before writing the binary GLB buffer.',
         ],
       },
       {
@@ -176,7 +176,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
       {
         heading: 'Checking Stats Before Publishing',
         paragraphs: [
-          'Always inspect triangle count, vertex count, mesh count, and bounding box dimensions in the 3DShift stats panel before deploying an asset to production.',
+          'Always inspect triangle count, vertex count, mesh count, and bounding box dimensions in the Quick3DConvert stats panel before deploying an asset to production.',
         ],
       },
     ],
@@ -206,7 +206,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
           'Many CAD applications export STL files in millimeters (so a 200mm bracket loads as 200 units wide), whereas glTF and AR Quick Look interpret 1 unit as 1 meter.',
         ],
         bullets: [
-          'Inspect the X/Y/Z bounding box dimensions in 3DShift before publishing to production.',
+          'Inspect the X/Y/Z bounding box dimensions in Quick3DConvert before publishing to production.',
           'If your CAD model is exported in millimeters, scale it by 0.001 in Blender or your Three.js scene wrapper for true-to-life AR sizing.',
           'Convert directly to .usdz from the target selector if you want to preview a prototype on an iPhone via AR Quick Look.',
         ],
@@ -263,9 +263,9 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
         ],
       },
       {
-        heading: 'How 3DShift Keeps Every Byte Local',
+        heading: 'How Quick3DConvert Keeps Every Byte Local',
         paragraphs: [
-          '3DShift runs Three.js loaders, HTML5 Canvas texture downscaling, and binary glTF/USDZ exporters completely inside your browser tab memory. Once the page loads, zero geometry or texture bytes ever leave your device.',
+          'Quick3DConvert runs Three.js loaders, HTML5 Canvas texture downscaling, and binary glTF/USDZ exporters completely inside your browser tab memory. Once the page loads, zero geometry or texture bytes ever leave your device.',
         ],
         bullets: [
           'No upload queues or bandwidth limits waiting on 50 MB+ meshes.',

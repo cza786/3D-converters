@@ -260,7 +260,7 @@ export const TOOL_CONFIGS: Record<ToolId, ToolConfig> = {
         step: 3,
         title: 'Assign PBR Material & Package',
         description:
-          '3DShift automatically computes vertex normals and packages your raw STL triangles into an indexed binary GLB container.',
+          'Quick3DConvert automatically computes vertex normals and packages your raw STL triangles into an indexed binary GLB container.',
       },
       {
         step: 4,
@@ -343,7 +343,7 @@ export const TOOL_CONFIGS: Record<ToolId, ToolConfig> = {
     ],
     faqs: [
       {
-        question: 'Which 3D file formats can I open in the 3DShift Viewer?',
+        question: 'Which 3D file formats can I open in the Quick3DConvert Viewer?',
         answer:
           'You can open binary .glb, .gltf, Wavefront .obj, Autodesk .fbx (binary and ASCII), and .stl files up to 150 MB directly in your browser.',
       },

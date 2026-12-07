@@ -7,7 +7,7 @@ import { SITE_NAME } from '../../lib/siteConfig';
 export const metadata: Metadata = {
   title: 'About Us',
   description:
-    'Learn how 3DShift converts GLB, glTF, OBJ, and FBX 3D assets directly inside your browser using Three.js and WebGL with zero server uploads.',
+    'Learn how Quick3DConvert converts GLB, glTF, OBJ, and FBX 3D assets directly inside your browser using Three.js and WebGL with zero server uploads.',
   alternates: { canonical: '/about' },
 };
 

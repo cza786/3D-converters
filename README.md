@@ -1,4 +1,4 @@
-# 3DShift — 100% Client-Side 3D File Converter MVP
+# Quick3DConvert — 100% Client-Side 3D File Converter MVP
 
 A modern, fast, "iLovePDF-style" 3D file conversion suite built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, and **Three.js**.
 
@@ -64,4 +64,4 @@ npm run start
 
 ## 🔒 Privacy & Security
 
-Unlike conventional 3D converters that transmit your files to cloud servers, **3DShift processes all 3D files locally in browser memory** using WebGL and WebAssembly. Your proprietary CAD, gaming, and 3D assets never leave your device.
+Unlike conventional 3D converters that transmit your files to cloud servers, **Quick3DConvert processes all 3D files locally in browser memory** using WebGL and WebAssembly. Your proprietary CAD, gaming, and 3D assets never leave your device.

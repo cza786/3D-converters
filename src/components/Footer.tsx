@@ -14,7 +14,7 @@ export default function Footer() {
             <Link href="/" className="flex items-center gap-2">
               <Logo3DCube className="h-6 w-6" />
               <span className="text-lg font-extrabold text-gray-900 tracking-tight">
-                3DShift
+                Quick3DConvert
               </span>
             </Link>
             <p className="text-xs sm:text-sm text-gray-500 max-w-md leading-relaxed">
@@ -145,7 +145,7 @@ export default function Footer() {
 
         {/* Bottom Bar */}
         <div className="border-t border-gray-100 pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-400 gap-3">
-          <p>© {currentYear} 3DShift. All rights reserved.</p>
+          <p>© {currentYear} Quick3DConvert. All rights reserved.</p>
           <div className="flex items-center gap-2 text-gray-500">
             <Shield className="h-3.5 w-3.5 text-emerald-600" />
             <span>100% Client-Side Privacy: files never leave your computer</span>

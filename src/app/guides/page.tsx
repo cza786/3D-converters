@@ -17,7 +17,7 @@ export default function GuidesIndexPage() {
       <header className="space-y-3 max-w-2xl">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 border border-blue-200 px-3 py-1 text-xs font-semibold text-blue-700">
           <BookOpen className="h-3.5 w-3.5" />
-          3DShift Knowledge Base
+          Quick3DConvert Knowledge Base
         </span>
         <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 tracking-tight">
           3D Conversion & AR Optimization Guides

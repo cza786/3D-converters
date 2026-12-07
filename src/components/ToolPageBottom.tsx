@@ -60,10 +60,10 @@ export default function ToolPageBottom({ config }: Props) {
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start border-t border-gray-200 pt-12">
         <div className="lg:col-span-6 space-y-4">
           <h2 className="text-xl sm:text-2xl font-extrabold text-gray-900">
-            Why Use 3DShift for {config.shortTitle}?
+            Why Use Quick3DConvert for {config.shortTitle}?
           </h2>
           <p className="text-sm text-gray-600 leading-relaxed">
-            Traditional online 3D converters require uploading proprietary CAD or game assets to remote servers, creating privacy risks and slow upload queues. 3DShift parses, validates, and exports your 3D scene directly in browser memory using WebGL and Three.js.
+            Traditional online 3D converters require uploading proprietary CAD or game assets to remote servers, creating privacy risks and slow upload queues. Quick3DConvert parses, validates, and exports your 3D scene directly in browser memory using WebGL and Three.js.
           </p>
           <ul className="space-y-2.5 pt-1">
             {config.highlights.map((item) => (
