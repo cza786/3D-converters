@@ -308,3 +308,48 @@ export function GaussianSplatIllustration({ className = 'w-24 h-20' }: { classNa
     </svg>
   );
 }
+
+/**
+ * STL to GLB Illustration (Amber STL Cube connected to Blue GLB Cube)
+ */
+export function StlToGlbIllustration({ className = 'w-28 h-20' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 140 100" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="70" cy="85" rx="55" ry="12" fill="#000000" fillOpacity="0.06" />
+      <g transform="translate(15, 15)">
+        <polygon points="35,5 65,22 35,39 5,22" fill="#fbbf24" />
+        <polygon points="5,22 35,39 35,69 5,52" fill="#d97706" />
+        <polygon points="35,39 65,22 65,52 35,69" fill="#b45309" />
+        <text
+          x="20"
+          y="48"
+          fill="#ffffff"
+          fontSize="11"
+          fontWeight="bold"
+          fontFamily="system-ui, sans-serif"
+          transform="skewY(22) rotate(-10 20 48)"
+          textAnchor="middle"
+        >
+          STL
+        </text>
+      </g>
+      <g transform="translate(58, 25)">
+        <polygon points="35,5 65,22 35,39 5,22" fill="#60a5fa" />
+        <polygon points="5,22 35,39 35,69 5,52" fill="#2563eb" />
+        <polygon points="35,39 65,22 65,52 35,69" fill="#1d4ed8" />
+        <text
+          x="20"
+          y="50"
+          fill="#ffffff"
+          fontSize="11"
+          fontWeight="bold"
+          fontFamily="system-ui, sans-serif"
+          transform="skewY(22) rotate(-10 20 50)"
+          textAnchor="middle"
+        >
+          GLB
+        </text>
+      </g>
+    </svg>
+  );
+}

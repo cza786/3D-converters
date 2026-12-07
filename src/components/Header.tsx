@@ -14,6 +14,8 @@ export default function Header() {
     if (pathname === '/glb-to-usdz') return 'GLB to USDZ';
     if (pathname === '/obj-to-glb') return 'OBJ to GLB';
     if (pathname === '/fbx-to-glb') return 'FBX to GLB';
+    if (pathname === '/stl-to-glb') return 'STL to GLB';
+    if (pathname === '/3d-viewer') return '3D Viewer';
     if (pathname?.startsWith('/guides')) return 'Guides';
     if (pathname === '/about') return 'About';
     if (pathname === '/contact') return 'Contact';
@@ -73,6 +75,22 @@ export default function Header() {
             }`}
           >
             FBX to GLB
+          </Link>
+          <Link
+            href="/stl-to-glb"
+            className={`hover:text-gray-900 transition-colors ${
+              pathname === '/stl-to-glb' ? 'text-blue-600 font-semibold' : ''
+            }`}
+          >
+            STL to GLB
+          </Link>
+          <Link
+            href="/3d-viewer"
+            className={`hover:text-gray-900 transition-colors ${
+              pathname === '/3d-viewer' ? 'text-blue-600 font-semibold' : ''
+            }`}
+          >
+            3D Viewer
           </Link>
           <Link
             href="/guides"
@@ -145,6 +163,20 @@ export default function Header() {
             className="block py-1.5 hover:text-blue-600"
           >
             FBX to GLB Converter
+          </Link>
+          <Link
+            href="/stl-to-glb"
+            onClick={() => setMobileMenuOpen(false)}
+            className="block py-1.5 hover:text-blue-600"
+          >
+            STL to GLB Converter
+          </Link>
+          <Link
+            href="/3d-viewer"
+            onClick={() => setMobileMenuOpen(false)}
+            className="block py-1.5 hover:text-blue-600"
+          >
+            Online 3D Viewer
           </Link>
           <Link
             href="/guides"

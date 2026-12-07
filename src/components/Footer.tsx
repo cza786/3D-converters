@@ -57,6 +57,16 @@ export default function Footer() {
                   FBX to GLB (Game & Studio)
                 </Link>
               </li>
+              <li>
+                <Link href="/stl-to-glb" className="hover:text-blue-600 transition-colors">
+                  STL to GLB (CAD & Print)
+                </Link>
+              </li>
+              <li>
+                <Link href="/3d-viewer" className="hover:text-blue-600 transition-colors">
+                  Online 3D Model Viewer
+                </Link>
+              </li>
             </ul>
           </div>
 

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { GUIDE_ARTICLES, getGuideBySlug } from '../../../lib/guidesData';
 import { SITE_URL } from '../../../lib/siteConfig';
+import JsonLd from '../../../components/JsonLd';
 import { ArrowLeft, ArrowRight, Calendar, Clock } from 'lucide-react';
 
 type Props = {
@@ -53,14 +54,25 @@ export default async function GuideDetailPage({ params }: Props) {
     url: `${SITE_URL}/guides/${article.slug}`,
   };
 
+  const breadcrumbLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+      { '@type': 'ListItem', position: 2, name: 'Guides', item: `${SITE_URL}/guides` },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: article.title,
+        item: `${SITE_URL}/guides/${article.slug}`,
+      },
+    ],
+  };
+
   return (
     <article className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8 space-y-8">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(articleLd).replace(/</g, '\\u003c'),
-        }}
-      />
+      <JsonLd data={articleLd} />
+      <JsonLd data={breadcrumbLd} />
 
       <div>
         <Link

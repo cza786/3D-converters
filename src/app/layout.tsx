@@ -4,6 +4,7 @@ import { SpeedInsights } from '@vercel/speed-insights/next';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import AdSenseScript from '../components/AdSenseScript';
+import AnalyticsScripts from '../components/AnalyticsScripts';
 import CookieConsent from '../components/CookieConsent';
 import { SITE_NAME, SITE_URL } from '../lib/siteConfig';
 import './globals.css';
@@ -61,6 +62,7 @@ export default function RootLayout({
         <Footer />
         <CookieConsent />
         <SpeedInsights />
+        <AnalyticsScripts />
       </body>
     </html>
   );

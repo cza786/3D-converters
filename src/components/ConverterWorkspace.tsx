@@ -12,9 +12,10 @@ import {
   FileCheck2,
   RotateCcw,
 } from 'lucide-react';
-import type { ToolConfig, ConversionState, OutputFormat } from '../lib/types';
+import type { ToolConfig, ConversionState, InputFormat, OutputFormat } from '../lib/types';
 import { convert3DModel, parseModelForPreview } from '../lib/converter';
 import { getSampleModel, createReferenceSneaker } from '../lib/sampleModels';
+import { trackEvent } from '../lib/analytics';
 import ThreeCanvas from './ThreeCanvas';
 import ModelStatsBadge from './ModelStatsBadge';
 import ArPreviewerMockup from './ArPreviewerMockup';
@@ -85,7 +86,7 @@ export default function ConverterWorkspace({ config }: Props) {
 
   // Handle file selection (Choose File, Drag & Drop, or Sample Model)
   const handleFile = useCallback(
-    async (file: File) => {
+    async (file: File, isSample = false) => {
       const ext = '.' + (file.name.split('.').pop()?.toLowerCase() ?? '');
       const isValid = config.acceptedFileTypes.some(
         (allowed) => allowed.toLowerCase() === ext
@@ -126,7 +127,7 @@ export default function ConverterWorkspace({ config }: Props) {
       });
 
       try {
-        const formatKey = ext.replace('.', '') as 'glb' | 'gltf' | 'obj' | 'fbx';
+        const formatKey = ext.replace('.', '') as InputFormat;
         const parsed = await parseModelForPreview(file, formatKey);
 
         setPreviewObject(parsed.object);
@@ -142,6 +143,13 @@ export default function ConverterWorkspace({ config }: Props) {
             extension: ext,
           },
           stats: parsed.stats,
+        });
+
+        trackEvent('file_loaded', {
+          tool_id: config.id,
+          extension: formatKey,
+          is_sample: isSample,
+          file_size_kb: Math.round(file.size / 1024),
         });
       } catch (err: unknown) {
         const errorMsg =
@@ -159,6 +167,10 @@ export default function ConverterWorkspace({ config }: Props) {
             extension: ext,
           },
         });
+        trackEvent('conversion_failed', {
+          tool_id: config.id,
+          stage: 'parse',
+        });
       }
     },
     [config, revokePreviousUrl]
@@ -168,7 +180,7 @@ export default function ConverterWorkspace({ config }: Props) {
   const handleLoadSample = useCallback(async () => {
     try {
       const sampleFile = await getSampleModel(config.id);
-      await handleFile(sampleFile);
+      await handleFile(sampleFile, true);
     } catch (err) {
       console.error(err);
     }
@@ -203,6 +215,11 @@ export default function ConverterWorkspace({ config }: Props) {
 
     try {
       revokePreviousUrl();
+      trackEvent('conversion_started', {
+        tool_id: config.id,
+        target_format: targetFormat,
+        max_texture_size: textureQuality,
+      });
       setConversionState((prev) => ({
         ...prev,
         phase: 'parsing',
@@ -256,6 +273,14 @@ export default function ConverterWorkspace({ config }: Props) {
         colors: ['#f97316', '#3b82f6', '#10b981', '#6366f1'],
       });
 
+      trackEvent('conversion_completed', {
+        tool_id: config.id,
+        target_format: targetFormat,
+        max_texture_size: textureQuality,
+        output_size_kb: Math.round(result.outputSize / 1024),
+        triangles: result.stats.triangles,
+      });
+
       // Trigger automatic browser download
       const a = document.createElement('a');
       a.href = result.downloadUrl;
@@ -274,6 +299,10 @@ export default function ConverterWorkspace({ config }: Props) {
         statusMessage: 'Conversion failed',
         errorMessage: errorMsg,
       }));
+      trackEvent('conversion_failed', {
+        tool_id: config.id,
+        stage: 'export',
+      });
     }
   }, [activeFile, config.id, revokePreviousUrl, targetFormat, textureQuality]);
 
@@ -504,6 +533,12 @@ export default function ConverterWorkspace({ config }: Props) {
                 <a
                   href={conversionState.downloadUrl}
                   download={conversionState.outputFileName}
+                  onClick={() =>
+                    trackEvent('file_downloaded', {
+                      tool_id: config.id,
+                      target_format: targetFormat,
+                    })
+                  }
                   className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 px-3 transition-colors"
                 >
                   <Download className="h-3.5 w-3.5" />
@@ -547,7 +582,14 @@ export default function ConverterWorkspace({ config }: Props) {
             {/* Secondary Button: Mobile AR Guide QR */}
             <button
               type="button"
-              onClick={() => setShowQrModal(!showQrModal)}
+              onClick={() => {
+                const next = !showQrModal;
+                setShowQrModal(next);
+                trackEvent('ar_qr_toggled', {
+                  tool_id: config.id,
+                  open: next,
+                });
+              }}
               className="w-full rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-2.5 px-4 text-xs flex items-center justify-center gap-2 transition-colors"
             >
               <QrCode className="h-3.5 w-3.5 text-slate-600" />

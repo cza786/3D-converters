@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
 import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
+import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { USDZExporter } from 'three/examples/jsm/exporters/USDZExporter.js';
 import {
@@ -10,7 +11,7 @@ import {
   detectPbrMaterials,
   downscaleSceneTextures,
 } from './threeUtils';
-import type { ConversionPhase, OutputFormat, ToolId } from './types';
+import type { ConversionPhase, InputFormat, OutputFormat, ToolId } from './types';
 
 export interface ParseResult {
   object: THREE.Object3D;
@@ -36,31 +37,55 @@ export interface ConvertResult {
 type ProgressCallback = (phase: ConversionPhase, pct: number, message: string) => void;
 
 /**
+ * Shared loader dispatch for GLB, glTF, OBJ, FBX, and STL buffers
+ */
+async function parseBufferToObject(
+  buffer: ArrayBuffer,
+  format: string
+): Promise<THREE.Object3D> {
+  if (format === 'glb' || format === 'gltf') {
+    const loader = new GLTFLoader();
+    const gltf = await loader.parseAsync(buffer, '');
+    return gltf.scene || gltf.scenes[0];
+  }
+  if (format === 'obj') {
+    const loader = new OBJLoader();
+    const text = new TextDecoder().decode(buffer);
+    return loader.parse(text);
+  }
+  if (format === 'fbx') {
+    const loader = new FBXLoader();
+    return loader.parse(buffer, '');
+  }
+  if (format === 'stl') {
+    const loader = new STLLoader();
+    const geometry = loader.parse(buffer);
+    const material = new THREE.MeshStandardMaterial({
+      color: 0x64748b,
+      roughness: 0.35,
+      metalness: 0.25,
+      side: THREE.DoubleSide,
+    });
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.name = 'STL_Mesh';
+    const group = new THREE.Group();
+    group.add(mesh);
+    return group;
+  }
+  throw new Error(`Unsupported 3D file format: .${format}`);
+}
+
+/**
  * Parses an uploaded file into a Three.js Object3D for live 3D preview
  */
 export async function parseModelForPreview(
   file: File | { name: string; buffer: ArrayBuffer },
-  format: 'glb' | 'gltf' | 'obj' | 'fbx'
+  format: InputFormat
 ): Promise<ParseResult> {
   const buffer = 'buffer' in file ? file.buffer : await file.arrayBuffer();
   const fileSize = 'size' in file ? file.size : buffer.byteLength;
 
-  let object: THREE.Object3D;
-
-  if (format === 'glb' || format === 'gltf') {
-    const loader = new GLTFLoader();
-    const gltf = await loader.parseAsync(buffer, '');
-    object = gltf.scene || gltf.scenes[0];
-  } else if (format === 'obj') {
-    const loader = new OBJLoader();
-    const text = new TextDecoder().decode(buffer);
-    object = loader.parse(text);
-  } else if (format === 'fbx') {
-    const loader = new FBXLoader();
-    object = loader.parse(buffer, '');
-  } else {
-    throw new Error(`Unsupported 3D file format: .${format}`);
-  }
+  const object = await parseBufferToObject(buffer, format);
 
   if (!object) {
     throw new Error('Failed to generate 3D scene from model data.');
@@ -103,20 +128,23 @@ export async function convert3DModel(
     onProgress?.('parsing', 35, 'Parsing 3D scene geometry & textures...');
     await new Promise((r) => setTimeout(r, 40));
 
-    if (ext === 'glb' || ext === 'gltf' || (!ext && toolId === 'glb-to-usdz')) {
-      const loader = new GLTFLoader();
-      const gltf = await loader.parseAsync(buffer, '');
-      sceneObject = gltf.scene || gltf.scenes[0];
-    } else if (ext === 'obj' || (!ext && toolId === 'obj-to-glb')) {
-      const loader = new OBJLoader();
-      const text = new TextDecoder().decode(buffer);
-      sceneObject = loader.parse(text);
-    } else if (ext === 'fbx' || (!ext && toolId === 'fbx-to-glb')) {
-      const loader = new FBXLoader();
-      sceneObject = loader.parse(buffer, '');
-    } else {
-      throw new Error(`Unsupported input extension: .${ext || 'unknown'}`);
+    const fallbackFormat =
+      toolId === 'glb-to-usdz' || toolId === '3d-viewer'
+        ? 'glb'
+        : toolId === 'obj-to-glb'
+        ? 'obj'
+        : toolId === 'fbx-to-glb'
+        ? 'fbx'
+        : toolId === 'stl-to-glb'
+        ? 'stl'
+        : '';
+
+    const resolvedExt = ext || fallbackFormat;
+    if (!resolvedExt) {
+      throw new Error('Unsupported input extension: .unknown');
     }
+
+    sceneObject = await parseBufferToObject(buffer, resolvedExt);
 
     if (!sceneObject) {
       throw new Error('Failed to parse 3D scene geometry from the uploaded file.');

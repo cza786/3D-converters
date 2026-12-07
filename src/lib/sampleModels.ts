@@ -213,10 +213,73 @@ Connections:  {
 `;
 
 /**
+ * Valid ASCII STL pyramid/octahedron sample mesh for CAD & 3D printing testing
+ */
+const SAMPLE_STL_DATA = `solid CrystalPyramid
+  facet normal 0.0 0.7071 0.7071
+    outer loop
+      vertex 0.0 1.4 0.0
+      vertex -1.0 0.0 1.0
+      vertex 1.0 0.0 1.0
+    endloop
+  endfacet
+  facet normal 0.7071 0.7071 0.0
+    outer loop
+      vertex 0.0 1.4 0.0
+      vertex 1.0 0.0 1.0
+      vertex 1.0 0.0 -1.0
+    endloop
+  endfacet
+  facet normal 0.0 0.7071 -0.7071
+    outer loop
+      vertex 0.0 1.4 0.0
+      vertex 1.0 0.0 -1.0
+      vertex -1.0 0.0 -1.0
+    endloop
+  endfacet
+  facet normal -0.7071 0.7071 0.0
+    outer loop
+      vertex 0.0 1.4 0.0
+      vertex -1.0 0.0 -1.0
+      vertex -1.0 0.0 1.0
+    endloop
+  endfacet
+  facet normal 0.0 -0.7071 0.7071
+    outer loop
+      vertex 0.0 -1.4 0.0
+      vertex 1.0 0.0 1.0
+      vertex -1.0 0.0 1.0
+    endloop
+  endfacet
+  facet normal 0.7071 -0.7071 0.0
+    outer loop
+      vertex 0.0 -1.4 0.0
+      vertex 1.0 0.0 -1.0
+      vertex 1.0 0.0 1.0
+    endloop
+  endfacet
+  facet normal 0.0 -0.7071 -0.7071
+    outer loop
+      vertex 0.0 -1.4 0.0
+      vertex -1.0 0.0 -1.0
+      vertex 1.0 0.0 -1.0
+    endloop
+  endfacet
+  facet normal -0.7071 -0.7071 0.0
+    outer loop
+      vertex 0.0 -1.4 0.0
+      vertex -1.0 0.0 1.0
+      vertex -1.0 0.0 -1.0
+    endloop
+  endfacet
+endsolid CrystalPyramid
+`;
+
+/**
  * Returns a ready-to-load sample model File object for the specified tool
  */
 export async function getSampleModel(toolId: ToolId): Promise<File> {
-  if (toolId === 'glb-to-usdz') {
+  if (toolId === 'glb-to-usdz' || toolId === '3d-viewer') {
     const sneaker = createReferenceSneaker();
     const exporter = new GLTFExporter();
     const glbBuffer = (await exporter.parseAsync(sneaker, {
@@ -235,6 +298,11 @@ export async function getSampleModel(toolId: ToolId): Promise<File> {
   if (toolId === 'fbx-to-glb') {
     const buffer = new TextEncoder().encode(SAMPLE_FBX_DATA).buffer;
     return new File([buffer], 'tech-monolith.fbx', { type: 'application/octet-stream' });
+  }
+
+  if (toolId === 'stl-to-glb') {
+    const blob = new Blob([SAMPLE_STL_DATA], { type: 'model/stl' });
+    return new File([blob], 'crystal-pyramid.stl', { type: 'model/stl' });
   }
 
   throw new Error(`No sample available for ${toolId}`);

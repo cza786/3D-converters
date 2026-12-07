@@ -3,10 +3,28 @@ import Link from 'next/link';
 import ToolCard, { CardData } from '../components/ToolCard';
 import DeskWorkplaceIllustration from '../components/DeskWorkplaceIllustration';
 import FormatComparison from '../components/FormatComparison';
+import JsonLd from '../components/JsonLd';
 import { GUIDE_ARTICLES } from '../lib/guidesData';
+import { SITE_NAME, SITE_URL } from '../lib/siteConfig';
 import { ArrowRight, CheckCircle2, ShieldCheck, BookOpen } from 'lucide-react';
 
 export default function HomePage() {
+  const websiteLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE_NAME,
+    url: SITE_URL,
+    description:
+      'Free client-side 3D file converter and WebGL model inspector for GLB, USDZ, OBJ, FBX, and STL.',
+  };
+
+  const organizationLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: SITE_NAME,
+    url: SITE_URL,
+  };
+
   const cards: CardData[] = [
     {
       id: 'glb-to-usdz',
@@ -33,10 +51,20 @@ export default function HomePage() {
       href: '/fbx-to-glb',
     },
     {
-      id: 'compressor',
-      title: 'Texture Optimizer',
-      subtitle: 'Downscale textures (512px, 1024px, 2048px) during export.',
-      href: '/glb-to-usdz',
+      id: 'stl-to-glb',
+      title: 'STL to GLB',
+      subtitle: 'Convert 3D printing & CAD STL meshes into PBR-shaded GLB.',
+      badge: 'CAD & Print',
+      badgeType: 'slate',
+      href: '/stl-to-glb',
+    },
+    {
+      id: '3d-viewer',
+      title: '3D Model Viewer',
+      subtitle: 'Inspect GLB, OBJ, FBX & STL polycounts, wireframes, and bounds.',
+      badge: 'Inspector',
+      badgeType: 'blue',
+      href: '/3d-viewer',
     },
     {
       id: 'ar-previewer',
@@ -45,16 +73,12 @@ export default function HomePage() {
       badgeType: 'qr',
       href: '/guides/apple-ar-quick-look-shopify-usdz-guide',
     },
-    {
-      id: 'gaussian-splat',
-      title: '3D Format Comparison',
-      subtitle: 'Compare GLB, USDZ, FBX, and OBJ speed, PBR support, and AR.',
-      href: '/guides/glb-vs-usdz-vs-fbx-vs-obj',
-    },
   ];
 
   return (
     <div className="w-full bg-[#f8fafc]">
+      <JsonLd data={websiteLd} />
+      <JsonLd data={organizationLd} />
       {/* 1. Deep Midnight Navy Hero Section */}
       <section className="w-full bg-[#0c1322] pt-14 pb-28 px-4 sm:px-6 lg:px-8 text-center text-white">
         <div className="max-w-4xl mx-auto space-y-4">

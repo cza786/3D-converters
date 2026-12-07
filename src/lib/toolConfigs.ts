@@ -215,4 +215,148 @@ export const TOOL_CONFIGS: Record<ToolId, ToolConfig> = {
       },
     ],
   },
+  'stl-to-glb': {
+    id: 'stl-to-glb',
+    title: 'STL to GLB Converter',
+    shortTitle: 'STL to GLB',
+    badge: 'CAD & 3D Print to Web',
+    accentColor: {
+      primary: 'from-amber-500 to-orange-600',
+      secondary: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
+      border: 'hover:border-amber-500/50',
+      glow: 'group-hover:shadow-[0_0_30px_rgba(245,158,11,0.2)]',
+      text: 'text-amber-400',
+      lightBg: 'bg-amber-50 dark:bg-amber-950/30',
+    },
+    inputExtension: '.stl',
+    outputExtension: '.glb',
+    acceptedFileTypes: ['.stl'],
+    maxFileSizeMB: 150,
+    description:
+      'Convert binary and ASCII STL meshes from 3D printing or CAD tools into lightweight, PBR-shaded binary GLB files ready for WebGL, Three.js, and AR.',
+    metaDescription:
+      'Free client-side STL to GLB converter. Transform binary and ASCII STL CAD or 3D printing meshes into web-ready GLB files in your browser with zero uploads.',
+    iconName: 'Cpu',
+    highlights: [
+      'Supports binary & ASCII .stl files',
+      'Applies clean PBR Standard materials',
+      'Auto-computes smooth vertex normals',
+      '100% private for CAD & NDA prototypes',
+    ],
+    howItWorksSteps: [
+      {
+        step: 1,
+        title: 'Load your STL file',
+        description:
+          'Drag and drop any binary or ASCII .stl model from SolidWorks, Fusion 360, Tinkercad, or a slicer directly into the browser.',
+      },
+      {
+        step: 2,
+        title: 'Inspect Mesh & Dimensions',
+        description:
+          'Review triangle count, wireframe topology, and bounding box dimensions in the live WebGL viewport.',
+      },
+      {
+        step: 3,
+        title: 'Assign PBR Material & Package',
+        description:
+          '3DShift automatically computes vertex normals and packages your raw STL triangles into an indexed binary GLB container.',
+      },
+      {
+        step: 4,
+        title: 'Download GLB or USDZ',
+        description:
+          'Export a web-ready .glb for Three.js and <model-viewer>, or switch the target dropdown to .usdz for iOS AR Quick Look.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Does this support both binary and ASCII STL files?',
+        answer:
+          'Yes! Our Three.js STLLoader automatically detects and parses both compact binary STL files and human-readable ASCII STL exports.',
+      },
+      {
+        question: 'Why convert STL to GLB for websites and storefronts?',
+        answer:
+          'STL only stores raw triangle facets without material definitions, hierarchy, or compression. Converting STL to binary GLB adds PBR material support, cuts download overhead, and lets you embed the model directly in Three.js or <model-viewer>.',
+      },
+      {
+        question: 'Are proprietary CAD or prototype STL files uploaded anywhere?',
+        answer:
+          'Never. All parsing and GLB packaging happen strictly inside your browser memory, making it safe for confidential engineering and NDA prototypes.',
+      },
+    ],
+  },
+  '3d-viewer': {
+    id: '3d-viewer',
+    title: 'Online 3D Model Viewer & Inspector',
+    shortTitle: '3D Viewer',
+    badge: 'GLB · OBJ · FBX · STL',
+    accentColor: {
+      primary: 'from-cyan-600 to-blue-600',
+      secondary: 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20',
+      border: 'hover:border-cyan-500/50',
+      glow: 'group-hover:shadow-[0_0_30px_rgba(6,182,212,0.2)]',
+      text: 'text-cyan-400',
+      lightBg: 'bg-cyan-50 dark:bg-cyan-950/30',
+    },
+    inputExtension: '.glb, .gltf, .obj, .fbx, .stl',
+    outputExtension: '.glb',
+    acceptedFileTypes: ['.glb', '.gltf', '.obj', '.fbx', '.stl'],
+    maxFileSizeMB: 150,
+    description:
+      'Inspect GLB, glTF, OBJ, FBX, and STL models directly in your browser. Check triangle counts, wireframe topology, PBR materials, and bounding boxes with zero uploads.',
+    metaDescription:
+      'Free online 3D model viewer and inspector for GLB, glTF, OBJ, FBX, and STL. Check polygon count, wireframe, PBR materials, and dimensions privately in WebGL.',
+    iconName: 'Eye',
+    highlights: [
+      'Opens GLB, glTF, OBJ, FBX & STL',
+      'Live triangle, vertex & mesh stats HUD',
+      'Wireframe, floor grid & studio backgrounds',
+      'One-click export to GLB or USDZ',
+    ],
+    howItWorksSteps: [
+      {
+        step: 1,
+        title: 'Drop Any Supported 3D File',
+        description:
+          'Load a .glb, .gltf, .obj, .fbx, or .stl asset from disk or click Try Sample Model to test immediately.',
+      },
+      {
+        step: 2,
+        title: 'Inspect Geometry & Polycount',
+        description:
+          'Check live triangle count, vertex count, mesh count, and bounding box dimensions right below the WebGL canvas.',
+      },
+      {
+        step: 3,
+        title: 'Verify Shading & Wireframe',
+        description:
+          'Switch between shaded and wireframe views, toggle the floor grid, enable turntable rotation, or test dark and studio lighting backgrounds.',
+      },
+      {
+        step: 4,
+        title: 'Optionally Optimize & Export',
+        description:
+          'Need a smaller web asset or iOS AR file? Choose a texture cap (512px–2048px) and export directly to .glb or .usdz.',
+      },
+    ],
+    faqs: [
+      {
+        question: 'Which 3D file formats can I open in the 3DShift Viewer?',
+        answer:
+          'You can open binary .glb, .gltf, Wavefront .obj, Autodesk .fbx (binary and ASCII), and .stl files up to 150 MB directly in your browser.',
+      },
+      {
+        question: 'Can I check triangle count and bounding box dimensions?',
+        answer:
+          'Yes! As soon as your model loads, the stats bar displays exact triangle count, vertex count, mesh count, and X/Y/Z bounding box size.',
+      },
+      {
+        question: 'Are my 3D models uploaded to a cloud server to render?',
+        answer:
+          'No. Everything renders locally in your browser via WebGL and Three.js, so unreleased product designs and client assets stay on your machine.',
+      },
+    ],
+  },
 };

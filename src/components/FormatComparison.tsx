@@ -39,6 +39,15 @@ export default function FormatComparison() {
       binary: true,
       loadSpeed: 'Medium',
     },
+    {
+      name: 'STL',
+      badge: 'CAD & 3D Print',
+      bestFor: '3D printing, SolidWorks, Fusion 360 & rapid prototyping',
+      appleAr: false,
+      pbr: false,
+      binary: true,
+      loadSpeed: 'Fast (No Materials)',
+    },
   ];
 
   return (

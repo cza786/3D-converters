@@ -181,6 +181,99 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
       },
     ],
   },
+  {
+    slug: 'stl-to-glb-cad-3d-printing-web',
+    title: 'How to Convert STL 3D Printing & CAD Files to GLB for WebGL and AR',
+    description:
+      'Turn raw binary or ASCII STL meshes from Fusion 360, SolidWorks, or slicers into compact, PBR-shaded GLB and USDZ files for web embeds and iOS AR.',
+    category: 'CAD & 3D Printing',
+    readTime: '5 min read',
+    publishedAt: '2026-11-18',
+    updatedAt: '2026-11-25',
+    relatedToolHref: '/stl-to-glb',
+    relatedToolLabel: 'Open STL to GLB Converter',
+    sections: [
+      {
+        heading: 'Why Raw STL Files Are Not Ideal for the Web',
+        paragraphs: [
+          'STL (Stereolithography) was built for 3D printers and rapid prototyping. It stores a raw list of unindexed triangles and facet normals—without materials, texture coordinates, or scene hierarchy.',
+          'Because web viewers like Three.js and Google <model-viewer> rely on glTF/GLB for fast GPU uploads and PBR shading, converting STL to GLB makes CAD and 3D-print models dramatically easier to showcase online.',
+        ],
+      },
+      {
+        heading: 'Watch Out for Millimeter Scale from CAD Exports',
+        paragraphs: [
+          'Many CAD applications export STL files in millimeters (so a 200mm bracket loads as 200 units wide), whereas glTF and AR Quick Look interpret 1 unit as 1 meter.',
+        ],
+        bullets: [
+          'Inspect the X/Y/Z bounding box dimensions in 3DShift before publishing to production.',
+          'If your CAD model is exported in millimeters, scale it by 0.001 in Blender or your Three.js scene wrapper for true-to-life AR sizing.',
+          'Convert directly to .usdz from the target selector if you want to preview a prototype on an iPhone via AR Quick Look.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'inspect-glb-obj-fbx-polycount-online',
+    title: 'How to Check 3D Model Triangle Count, Normals, and Dimensions Online',
+    description:
+      'Audit GLB, glTF, OBJ, FBX, and STL assets directly in your browser to verify polycounts, wireframe topology, PBR materials, and scale before shipping.',
+    category: 'QA & Inspection',
+    readTime: '4 min read',
+    publishedAt: '2026-11-21',
+    updatedAt: '2026-11-25',
+    relatedToolHref: '/3d-viewer',
+    relatedToolLabel: 'Open 3D Model Viewer',
+    sections: [
+      {
+        heading: 'Pre-Flight Checks Before Deploying 3D to Production',
+        paragraphs: [
+          'Broken normals, bloated mesh counts, and wrong bounding-box dimensions are the top reasons 3D embeds look wrong or stall mobile browsers. A quick browser-based inspection catches these problems in seconds without opening a heavy DCC suite.',
+        ],
+        bullets: [
+          'Triangle Count: Aim under 100k triangles for interactive e-commerce and mobile AR scenes.',
+          'Mesh Count: High mesh counts increase WebGL draw calls—merge static parts when possible.',
+          'Wireframe Toggle: Reveals hidden interior faces, messy booleans, and non-uniform tessellation.',
+        ],
+      },
+      {
+        heading: 'Checking PBR Materials and Studio Lighting',
+        paragraphs: [
+          'Switch between Dark, Slate, and Studio Light canvas backgrounds to verify that metallic and rough surfaces react naturally to studio key, fill, and rim lighting before exporting.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'private-client-side-3d-conversion-nda',
+    title: 'Why Client-Side 3D Conversion Matters for NDA, CAD, and E-Commerce Assets',
+    description:
+      'Learn how browser-local WebGL processing protects unreleased product designs, proprietary CAD geometry, and client 3D models from third-party server uploads.',
+    category: 'Privacy & Architecture',
+    readTime: '4 min read',
+    publishedAt: '2026-11-23',
+    updatedAt: '2026-11-25',
+    relatedToolHref: '/glb-to-usdz',
+    relatedToolLabel: 'Try Private GLB to USDZ',
+    sections: [
+      {
+        heading: 'The Hidden Risk of Cloud File Converters',
+        paragraphs: [
+          'Most free online 3D converters upload your .glb, .fbx, or .stl file to a remote server, process it in a queued worker, and retain temporary copies on cloud storage. For unreleased hardware prototypes, footwear launches, or NDA game assets, uploading source geometry externally can violate security policies.',
+        ],
+      },
+      {
+        heading: 'How 3DShift Keeps Every Byte Local',
+        paragraphs: [
+          '3DShift runs Three.js loaders, HTML5 Canvas texture downscaling, and binary glTF/USDZ exporters completely inside your browser tab memory. Once the page loads, zero geometry or texture bytes ever leave your device.',
+        ],
+        bullets: [
+          'No upload queues or bandwidth limits waiting on 50 MB+ meshes.',
+          'Works cleanly for agency QA, industrial designers, and Shopify merchants handling pre-launch SKUs.',
+        ],
+      },
+    ],
+  },
 ];
 
 export function getGuideBySlug(slug: string): GuideArticle | undefined {

@@ -4,6 +4,7 @@ import {
   GlbToUsdzIllustration,
   ObjToGlbIllustration,
   FbxToGlbIllustration,
+  StlToGlbIllustration,
   CompressorIllustration,
   ArPreviewerIllustration,
   GaussianSplatIllustration,
@@ -32,6 +33,10 @@ export default function ToolCard({ card }: Props) {
         return <ObjToGlbIllustration className="w-32 h-20" />;
       case 'fbx-to-glb':
         return <FbxToGlbIllustration className="w-32 h-20" />;
+      case 'stl-to-glb':
+        return <StlToGlbIllustration className="w-32 h-20" />;
+      case '3d-viewer':
+        return <GaussianSplatIllustration className="w-28 h-20" />;
       case 'compressor':
         return <CompressorIllustration className="w-28 h-20" />;
       case 'ar-previewer':

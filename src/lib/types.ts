@@ -1,6 +1,11 @@
-export type ToolId = 'glb-to-usdz' | 'obj-to-glb' | 'fbx-to-glb';
+export type ToolId =
+  | 'glb-to-usdz'
+  | 'obj-to-glb'
+  | 'fbx-to-glb'
+  | 'stl-to-glb'
+  | '3d-viewer';
 
-export type InputFormat = 'glb' | 'gltf' | 'obj' | 'fbx';
+export type InputFormat = 'glb' | 'gltf' | 'obj' | 'fbx' | 'stl';
 export type OutputFormat = 'usdz' | 'glb';
 
 export interface ToolConfig {
@@ -22,7 +27,7 @@ export interface ToolConfig {
   maxFileSizeMB: number;
   description: string;
   metaDescription: string;
-  iconName: 'Apple' | 'Box' | 'Layers';
+  iconName: 'Apple' | 'Box' | 'Layers' | 'Eye' | 'Cpu';
   howItWorksSteps: {
     step: number;
     title: string;
