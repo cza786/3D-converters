@@ -122,7 +122,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
         heading: '1. Flat or Faceted Shading on OBJ Meshes',
         paragraphs: [
           'Many CAD and 3D-scan exports omit vertex normal records (vn) from .obj files to save space. Without vertex normals, WebGL cannot interpolate surface curvature smoothly.',
-          'Quick3DConvert automatically detects missing vertex normals during parsing and computes smooth vertex normals before writing the binary GLB buffer.',
+          'Quick3DConvert supplies missing normals when loading the OBJ. Exporting vertex normals from your 3D editor gives you control over smooth shading and hard edges.',
         ],
       },
       {
@@ -137,9 +137,9 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
         ],
       },
       {
-        heading: '3. External Textures in OBJ and glTF',
+        heading: '3. External Materials, Textures, and Buffers',
         paragraphs: [
-          'Unlike GLB (which embeds textures inside one binary container), standalone .obj and .gltf files frequently point to external .mtl, .bin, or .png files on disk. Whenever possible, pack textures directly into a .glb or binary .fbx inside your 3D editor before converting.',
+          'Choose an OBJ together with its linked MTL and texture files. For an FBX, include any separate texture images. For a glTF, include the .bin files and textures it references. The converter reads these companion files locally and reports missing resources.',
         ],
       },
     ],

@@ -1,5 +1,7 @@
 # Quick3DConvert — 100% Client-Side 3D File Converter MVP
 
+**Website**: [https://www.quick3dconvert.com](https://www.quick3dconvert.com) · **Support**: [support@quick3dconvert.com](mailto:support@quick3dconvert.com)
+
 A modern, fast, "iLovePDF-style" 3D file conversion suite built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, and **Three.js**.
 
 Everything runs **100% client-side** inside the user's browser—no 3D files or geometry data are ever uploaded to any server.

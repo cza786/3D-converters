@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
 import { fitCameraToObject } from '../lib/threeUtils';
 import {
   RotateCw,
@@ -33,11 +34,9 @@ export default function ThreeCanvas({
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   // Three.js instances refs
-  const sceneRef = useRef<THREE.Scene | null>(null);
-  const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
-  const animationFrameRef = useRef<number | null>(null);
+  const requestRenderRef = useRef<(() => void) | null>(null);
   const modelWrapperRef = useRef<THREE.Group | null>(null);
   const ringsGroupRef = useRef<THREE.Group | null>(null);
 
@@ -46,6 +45,7 @@ export default function ThreeCanvas({
   const [isWireframe, setIsWireframe] = useState(false);
   const [showGrid, setShowGrid] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [previewUnavailable, setPreviewUnavailable] = useState(false);
 
   // Initialize Three.js scene once
   useEffect(() => {
@@ -58,26 +58,30 @@ export default function ThreeCanvas({
 
     // 1. Scene
     const scene = new THREE.Scene();
-    sceneRef.current = scene;
     scene.background = new THREE.Color(0x070c18);
 
     // 2. Camera
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
     camera.position.set(3.2, 2.4, 4.0);
-    cameraRef.current = camera;
 
     // 3. WebGL Renderer
-    const renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: true,
-      alpha: true,
-      powerPreference: 'high-performance',
-    });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: true,
+        alpha: true,
+        powerPreference: 'high-performance',
+      });
+    } catch {
+      const frame = requestAnimationFrame(() => setPreviewUnavailable(true));
+      return () => cancelAnimationFrame(frame);
+    }
+    cameraRef.current = camera;
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
-    rendererRef.current = renderer;
 
     // 4. OrbitControls
     const controls = new OrbitControls(camera, renderer.domElement);
@@ -179,24 +183,29 @@ export default function ThreeCanvas({
     scene.add(modelWrapper);
     modelWrapperRef.current = modelWrapper;
 
-    // Animation Loop
-    const animate = () => {
-      animationFrameRef.current = requestAnimationFrame(animate);
-      if (controlsRef.current) {
-        controlsRef.current.update();
-      }
+    let frame: number | null = null;
+    function requestRender() {
+      if (frame === null) frame = requestAnimationFrame(render);
+    }
+    function render() {
+      frame = null;
+      controls.update();
       renderer.render(scene, camera);
-    };
-    animate();
+      if (controls.autoRotate) requestRender();
+    }
+    controls.addEventListener('change', requestRender);
+    requestRenderRef.current = requestRender;
+    requestRender();
 
     // Resize Handler
     const handleResize = () => {
-      if (!containerRef.current || !rendererRef.current || !cameraRef.current) return;
-      const newWidth = containerRef.current.clientWidth;
-      const newHeight = containerRef.current.clientHeight;
-      cameraRef.current.aspect = newWidth / newHeight;
-      cameraRef.current.updateProjectionMatrix();
-      rendererRef.current.setSize(newWidth, newHeight);
+      const newWidth = container.clientWidth;
+      const newHeight = container.clientHeight;
+      if (!newWidth || !newHeight) return;
+      camera.aspect = newWidth / newHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(newWidth, newHeight);
+      requestRender();
     };
 
     const resizeObserver = new ResizeObserver(() => handleResize());
@@ -205,22 +214,21 @@ export default function ThreeCanvas({
     // Cleanup on unmount
     return () => {
       resizeObserver.disconnect();
-      if (animationFrameRef.current) {
-        cancelAnimationFrame(animationFrameRef.current);
-      }
+      if (frame !== null) cancelAnimationFrame(frame);
+      controls.removeEventListener('change', requestRender);
       controls.dispose();
-      renderer.dispose();
-      modelWrapper.traverse((child) => {
-        if ((child as THREE.Mesh).isMesh) {
-          const mesh = child as THREE.Mesh;
-          mesh.geometry?.dispose();
-          if (Array.isArray(mesh.material)) {
-            mesh.material.forEach((m) => m.dispose());
-          } else {
-            mesh.material?.dispose();
-          }
+      requestRenderRef.current = null;
+      cameraRef.current = null;
+      controlsRef.current = null;
+      modelWrapperRef.current = null;
+      ringsGroupRef.current = null;
+      ringsGroup.traverse((child) => {
+        if (child instanceof THREE.Mesh) {
+          child.geometry.dispose();
+          (child.material as THREE.Material).dispose();
         }
       });
+      renderer.dispose();
     };
   }, [autoRotateDefault]);
 
@@ -232,16 +240,32 @@ export default function ThreeCanvas({
     const rings = ringsGroupRef.current;
     if (!modelWrapper || !camera) return;
 
-    // Clear previous model
-    while (modelWrapper.children.length > 0) {
-      const child = modelWrapper.children[0];
-      modelWrapper.remove(child);
-    }
-
     if (!object) return;
 
-    // Clone or add object
-    const clonedObject = object.clone();
+    // Keep wireframe and preview skin bindings independent of the export scene.
+    const clonedObject = cloneSkeleton(object);
+    const materials = new Map<THREE.Material, THREE.Material>();
+    const geometries = new Set<THREE.BufferGeometry>();
+    const textures = new Set<THREE.Texture>();
+    function cloneMaterial(material: THREE.Material) {
+      let copy = materials.get(material);
+      if (!copy) {
+        copy = material.clone();
+        materials.set(material, copy);
+        for (const value of Object.values(material)) {
+          if (value instanceof THREE.Texture) textures.add(value);
+        }
+      }
+      return copy;
+    }
+    clonedObject.traverse((child) => {
+      if (child instanceof THREE.Mesh || child instanceof THREE.Line || child instanceof THREE.Points) {
+        geometries.add(child.geometry);
+        child.material = Array.isArray(child.material)
+          ? child.material.map(cloneMaterial)
+          : cloneMaterial(child.material);
+      }
+    });
     modelWrapper.add(clonedObject);
 
     // Center and auto-fit camera
@@ -257,12 +281,25 @@ export default function ThreeCanvas({
         rings.scale.set(scale, 1, scale);
       }
     }
-  }, [object]);
+    requestRenderRef.current?.();
+
+    return () => {
+      modelWrapper.remove(clonedObject);
+      materials.forEach((material) => material.dispose());
+      geometries.forEach((geometry) => geometry.dispose());
+      textures.forEach((texture) => texture.dispose());
+      clonedObject.traverse((child) => {
+        if (child instanceof THREE.SkinnedMesh) child.skeleton.dispose();
+      });
+      requestRenderRef.current?.();
+    };
+  }, [autoRotateDefault, object]);
 
   // Handle Auto Rotate toggle
   useEffect(() => {
     if (controlsRef.current) {
       controlsRef.current.autoRotate = isAutoRotating;
+      requestRenderRef.current?.();
     }
   }, [isAutoRotating]);
 
@@ -283,18 +320,21 @@ export default function ThreeCanvas({
         }
       }
     });
-  }, [isWireframe]);
+    requestRenderRef.current?.();
+  }, [autoRotateDefault, isWireframe, object]);
 
   // Handle Grid toggle
   useEffect(() => {
     if (ringsGroupRef.current) {
       ringsGroupRef.current.visible = showGrid;
+      requestRenderRef.current?.();
     }
   }, [showGrid]);
 
   const handleResetCamera = useCallback(() => {
     if (!cameraRef.current || !modelWrapperRef.current) return;
     fitCameraToObject(cameraRef.current, modelWrapperRef.current, controlsRef.current || undefined);
+    requestRenderRef.current?.();
   }, []);
 
   const toggleFullscreen = useCallback(() => {
@@ -315,6 +355,11 @@ export default function ThreeCanvas({
     >
       {/* Three.js Canvas Element */}
       <canvas ref={canvasRef} className="h-full w-full block cursor-grab active:cursor-grabbing outline-none" />
+      {previewUnavailable && (
+        <p className="absolute inset-0 grid place-items-center px-8 text-center text-sm text-slate-300" role="status">
+          WebGL preview is unavailable. You can still convert and download your model.
+        </p>
+      )}
 
       {/* Top Left Title Overlay: Exactly matching reference "Interactive 3D Live Preview" */}
       <div className="absolute top-4 left-4 z-10 pointer-events-none">
@@ -383,9 +428,9 @@ export default function ThreeCanvas({
           File Size: <span className="text-white font-semibold">{fileSizeText}</span>
         </p>
         <p className="text-[11px] font-medium text-slate-300 drop-shadow-sm">
-          Textures:{' '}
+          Materials:{' '}
           <span className="text-emerald-400 font-semibold">
-            {pbrDetected ? 'Detected (PBR)' : 'Basic'}
+            {pbrDetected ? 'PBR' : 'Basic'}
           </span>
         </p>
       </div>

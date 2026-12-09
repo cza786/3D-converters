@@ -1,7 +1,7 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { CONTACT_EMAIL, SITE_NAME, SITE_URL } from '../../lib/siteConfig';
+import { CONTACT_EMAIL, GOOGLE_AD_PERSONALIZATION_HELP, SITE_NAME, SITE_URL } from '../../lib/siteConfig';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
@@ -55,23 +55,23 @@ export default function PrivacyPage() {
             Google&apos;s use of advertising cookies enables it and its partners to serve ads to users based on their visit to {SITE_NAME} and/or other sites on the Internet.
           </li>
           <li>
-            Users may opt out of personalized advertising by visiting{' '}
+            For help managing personalized advertising, see{' '}
             <a
-              href="https://www.google.com/settings/ads"
+              href={GOOGLE_AD_PERSONALIZATION_HELP}
               target="_blank"
               rel="noopener noreferrer"
               className="text-blue-600 underline"
             >
-              Google Ads Settings
+              Google’s ad personalization guide
             </a>{' '}
-            or by visiting{' '}
+            or the Digital Advertising Alliance’s{' '}
             <a
-              href="https://www.aboutads.info/choices/"
+              href="https://youradchoices.com/control"
               target="_blank"
               rel="noopener noreferrer"
               className="text-blue-600 underline"
             >
-              www.aboutads.info
+              YourAdChoices controls
             </a>
             .
           </li>

@@ -2,7 +2,7 @@ import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Mail, MessageSquare, ShieldCheck } from 'lucide-react';
-import { CONTACT_EMAIL, SITE_NAME } from '../../lib/siteConfig';
+import { CONTACT_EMAIL, SITE_DOMAIN, SITE_NAME, SITE_URL } from '../../lib/siteConfig';
 
 export const metadata: Metadata = {
   title: 'Contact Us',
@@ -21,7 +21,11 @@ export default function ContactPage() {
           Get in Touch with {SITE_NAME}
         </h1>
         <p className="text-sm text-gray-600 leading-relaxed">
-          Have a question about 3D format compatibility, encountered a parsing error on a specific mesh, or want to reach our team? Use the contact channels below.
+          Have a question about 3D format compatibility, encountered a parsing error on a specific mesh, or want to reach our team at{' '}
+          <a href={SITE_URL} className="font-semibold text-blue-600 hover:text-blue-700 underline">
+            {SITE_DOMAIN}
+          </a>
+          ? Use the contact channels below.
         </p>
       </header>
 

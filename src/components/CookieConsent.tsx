@@ -3,6 +3,7 @@
 import React, { useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { Cookie } from 'lucide-react';
+import { SITE_NAME } from '../lib/siteConfig';
 
 const CONSENT_STORAGE_KEY = 'quick3dconvert_cookie_consent_v1';
 const CONSENT_EVENT = 'quick3dconvert-consent-change';
@@ -56,7 +57,7 @@ export default function CookieConsent() {
         <div className="flex items-start gap-3">
           <Cookie className="h-5 w-5 text-orange-500 shrink-0 mt-0.5" />
           <p className="text-xs text-gray-600 leading-relaxed">
-            Quick3DConvert processes your 3D files locally on your device. We use essential storage for site preferences and, when advertising is active, Google AdSense cookies to deliver relevant ads. Read our{' '}
+            {SITE_NAME} processes your 3D files locally on your device. We use essential storage for site preferences and, when advertising is active, Google AdSense cookies to deliver relevant ads. Read our{' '}
             <Link href="/privacy" className="font-semibold text-blue-600 underline hover:text-blue-700">
               Privacy Policy
             </Link>{' '}

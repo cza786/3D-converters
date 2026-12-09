@@ -56,8 +56,6 @@ export interface ModelStats {
 export type ConversionPhase = 
   | 'idle' 
   | 'reading' 
-  | 'parsing' 
-  | 'optimizing' 
   | 'exporting' 
   | 'completed' 
   | 'error';
@@ -67,12 +65,7 @@ export interface ConversionState {
   progress: number; // 0 to 100
   statusMessage: string;
   errorMessage?: string;
-  sourceFile?: {
-    name: string;
-    size: number;
-    extension: string;
-  };
-  resultBlob?: Blob;
+  warnings?: string[];
   downloadUrl?: string;
   outputFileName?: string;
   outputSize?: number;

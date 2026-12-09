@@ -1,7 +1,7 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { SITE_NAME } from '../../lib/siteConfig';
+import { CONTACT_EMAIL, GOOGLE_AD_PERSONALIZATION_HELP, SITE_NAME, SITE_URL } from '../../lib/siteConfig';
 
 export const metadata: Metadata = {
   title: 'Cookie Policy',
@@ -16,7 +16,9 @@ export default function CookiesPage() {
         <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">
           Cookie Policy
         </h1>
-        <p className="text-xs text-gray-500">Last Updated: November 25, 2026</p>
+        <p className="text-xs text-gray-500">
+          Last Updated: November 25, 2026 · Website: {SITE_URL}
+        </p>
       </header>
 
       <section className="space-y-3 text-sm leading-relaxed">
@@ -36,19 +38,30 @@ export default function CookiesPage() {
       <section className="space-y-3 text-sm leading-relaxed">
         <h2 className="text-lg font-bold text-gray-900">3. Managing Your Cookie Preferences</h2>
         <p>
-          You can clear or block cookies at any time through your browser settings, or opt out of personalized Google ads via{' '}
+          You can clear or block cookies through your browser settings. To change which ads Google personalizes, see{' '}
           <a
-            href="https://www.google.com/settings/ads"
+            href={GOOGLE_AD_PERSONALIZATION_HELP}
             target="_blank"
             rel="noopener noreferrer"
             className="text-blue-600 underline"
           >
-            Google Ads Settings
+            Google’s ad personalization guide
           </a>
           . For more information, see our{' '}
           <Link href="/privacy" className="text-blue-600 underline font-semibold">
             Privacy Policy
           </Link>
+          .
+        </p>
+      </section>
+
+      <section className="space-y-3 text-sm leading-relaxed">
+        <h2 className="text-lg font-bold text-gray-900">4. Contact Us</h2>
+        <p>
+          If you have any questions about this Cookie Policy, email us at{' '}
+          <a href={`mailto:${CONTACT_EMAIL}`} className="text-blue-600 underline font-semibold">
+            {CONTACT_EMAIL}
+          </a>
           .
         </p>
       </section>

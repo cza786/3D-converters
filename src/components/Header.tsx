@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Logo3DCube } from './CardIllustrations';
+import { SITE_NAME } from '../lib/siteConfig';
 import { Menu, X, ArrowRight } from 'lucide-react';
 
 export default function Header() {
@@ -35,7 +36,7 @@ export default function Header() {
           <Link href="/" className="flex items-center gap-2 group">
             <Logo3DCube className="h-6 w-6 transition-transform group-hover:scale-105" />
             <span className="text-lg font-extrabold tracking-tight text-gray-900">
-              Quick3DConvert
+              {SITE_NAME}
             </span>
           </Link>
 

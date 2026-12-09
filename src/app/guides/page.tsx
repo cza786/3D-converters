@@ -2,6 +2,7 @@ import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { GUIDE_ARTICLES } from '../../lib/guidesData';
+import { SITE_NAME } from '../../lib/siteConfig';
 import { ArrowRight, BookOpen } from 'lucide-react';
 
 export const metadata: Metadata = {
@@ -17,7 +18,7 @@ export default function GuidesIndexPage() {
       <header className="space-y-3 max-w-2xl">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 border border-blue-200 px-3 py-1 text-xs font-semibold text-blue-700">
           <BookOpen className="h-3.5 w-3.5" />
-          Quick3DConvert Knowledge Base
+          {SITE_NAME} Knowledge Base
         </span>
         <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 tracking-tight">
           3D Conversion & AR Optimization Guides

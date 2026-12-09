@@ -1,6 +1,6 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import { CONTACT_EMAIL, SITE_NAME } from '../../lib/siteConfig';
+import { CONTACT_EMAIL, SITE_NAME, SITE_URL } from '../../lib/siteConfig';
 
 export const metadata: Metadata = {
   title: 'Terms of Service',
@@ -15,7 +15,9 @@ export default function TermsPage() {
         <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">
           Terms of Service
         </h1>
-        <p className="text-xs text-gray-500">Last Updated: November 25, 2026</p>
+        <p className="text-xs text-gray-500">
+          Last Updated: November 25, 2026 · Website: {SITE_URL}
+        </p>
       </header>
 
       <section className="space-y-3 text-sm leading-relaxed">

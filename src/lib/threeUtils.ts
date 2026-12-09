@@ -74,8 +74,6 @@ export function prepareObjectForExport(object: THREE.Object3D): THREE.Object3D {
         if (!mesh.geometry.attributes.normal) {
           mesh.geometry.computeVertexNormals();
         }
-        mesh.geometry.computeBoundingBox();
-        mesh.geometry.computeBoundingSphere();
       }
 
       // If mesh material is absent, default to a clean PBR Standard Material
@@ -86,12 +84,6 @@ export function prepareObjectForExport(object: THREE.Object3D): THREE.Object3D {
           metalness: 0.25,
           side: THREE.DoubleSide,
         });
-      } else if (Array.isArray(mesh.material)) {
-        mesh.material.forEach((mat) => {
-          mat.side = THREE.DoubleSide;
-        });
-      } else {
-        mesh.material.side = THREE.DoubleSide;
       }
     }
   });
@@ -133,73 +125,6 @@ export function detectPbrMaterials(object: THREE.Object3D): boolean {
     }
   });
   return detected;
-}
-
-/**
- * Downscale embedded canvas/image textures on a cloned scene to cap max dimension
- */
-export function downscaleSceneTextures(
-  object: THREE.Object3D,
-  maxSize: number
-): void {
-  if (!maxSize || maxSize <= 0) return;
-  const processed = new WeakSet<THREE.Texture>();
-  const textureKeys = [
-    'map',
-    'normalMap',
-    'roughnessMap',
-    'metalnessMap',
-    'emissiveMap',
-    'aoMap',
-    'alphaMap',
-    'bumpMap',
-  ] as const;
-
-  object.traverse((child) => {
-    if (!(child as THREE.Mesh).isMesh) return;
-    const mesh = child as THREE.Mesh;
-    const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-
-    for (const mat of mats) {
-      if (!mat) continue;
-      for (const key of textureKeys) {
-        const tex = (mat as unknown as Record<string, unknown>)[key];
-        if (!(tex instanceof THREE.Texture) || processed.has(tex)) continue;
-        processed.add(tex);
-
-        const img = tex.image as
-          | HTMLImageElement
-          | HTMLCanvasElement
-          | ImageBitmap
-          | { width?: number; height?: number }
-          | undefined;
-        if (!img || typeof img.width !== 'number' || typeof img.height !== 'number') {
-          continue;
-        }
-        const maxDim = Math.max(img.width, img.height);
-        if (maxDim <= maxSize) continue;
-
-        const scale = maxSize / maxDim;
-        const targetW = Math.max(1, Math.round(img.width * scale));
-        const targetH = Math.max(1, Math.round(img.height * scale));
-
-        if (typeof document === 'undefined') continue;
-        const canvas = document.createElement('canvas');
-        canvas.width = targetW;
-        canvas.height = targetH;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) continue;
-
-        try {
-          ctx.drawImage(img as CanvasImageSource, 0, 0, targetW, targetH);
-          tex.image = canvas;
-          tex.needsUpdate = true;
-        } catch {
-          // Ignore tainted/unreadable images
-        }
-      }
-    }
-  });
 }
 
 /**

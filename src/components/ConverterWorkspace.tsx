@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useRef, useCallback, useEffect } from 'react';
-import confetti from 'canvas-confetti';
 import {
   Download,
   AlertCircle,
@@ -12,8 +11,9 @@ import {
   FileCheck2,
   RotateCcw,
 } from 'lucide-react';
-import type { ToolConfig, ConversionState, InputFormat, OutputFormat } from '../lib/types';
-import { convert3DModel, parseModelForPreview } from '../lib/converter';
+import type { ToolConfig, ConversionState, OutputFormat } from '../lib/types';
+import type { ParsedModel } from '../lib/converter';
+import { companionExtensions, getFilePath, getModelFormat } from '../lib/modelAssets';
 import { getSampleModel, createReferenceSneaker } from '../lib/sampleModels';
 import { trackEvent } from '../lib/analytics';
 import ThreeCanvas from './ThreeCanvas';
@@ -21,7 +21,6 @@ import ModelStatsBadge from './ModelStatsBadge';
 import ArPreviewerMockup from './ArPreviewerMockup';
 import AdSenseSidebar from './AdSenseSidebar';
 import { computeModelStats, detectPbrMaterials, formatBytes } from '../lib/threeUtils';
-import * as THREE from 'three';
 
 interface Props {
   config: ToolConfig;
@@ -29,30 +28,32 @@ interface Props {
 
 type TextureResolution = 512 | 1024 | 2048;
 
+interface ModelSelection {
+  file: File;
+  companions: File[];
+}
+
 export default function ConverterWorkspace({ config }: Props) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const previousDownloadUrlRef = useRef<string | undefined>(undefined);
+  const parsedModelRef = useRef<ParsedModel | null>(null);
+  const operationRef = useRef(0);
+  const busyRef = useRef(false);
 
-  // Active loaded file (from choose, drag-and-drop, or Sample Model button)
-  const [activeFile, setActiveFile] = useState<File | null>(null);
-  const [previewObject, setPreviewObject] = useState<THREE.Object3D | null>(null);
-  const [pbrDetected, setPbrDetected] = useState<boolean>(true);
-
+  const [selection, setSelection] = useState<ModelSelection | null>(null);
+  const [preview, setPreview] = useState<Pick<ParsedModel, 'object' | 'pbrDetected'> | null>(null);
   const [conversionState, setConversionState] = useState<ConversionState>({
     phase: 'idle',
     progress: 0,
     statusMessage: '',
   });
-
   const [isDragOver, setIsDragOver] = useState(false);
   const [targetFormat, setTargetFormat] = useState<OutputFormat>(
-    config.outputExtension.replace('.', '') as OutputFormat
+    config.outputExtension.slice(1) as OutputFormat
   );
   const [textureQuality, setTextureQuality] = useState<TextureResolution>(1024);
-  const [showQrModal, setShowQrModal] = useState<boolean>(false);
-  const [fileSizeDisplay, setFileSizeDisplay] = useState<string>('Sample Preview');
+  const [showQrModal, setShowQrModal] = useState(false);
 
-  // Revoke previous blob URL when replaced or unmounted
   const revokePreviousUrl = useCallback(() => {
     if (previousDownloadUrlRef.current) {
       URL.revokeObjectURL(previousDownloadUrlRef.current);
@@ -60,257 +61,220 @@ export default function ConverterWorkspace({ config }: Props) {
     }
   }, []);
 
-  useEffect(() => {
-    return () => revokePreviousUrl();
-  }, [revokePreviousUrl]);
-
-  // Defer Three.js sample preview creation to client-side frame so Next.js prerender never hits THREE.MathUtils.generateUUID()
-  useEffect(() => {
-    const frameId = window.requestAnimationFrame(() => {
-      try {
-        const sneaker = createReferenceSneaker();
-        const stats = computeModelStats(sneaker);
-        setPreviewObject(sneaker);
-        setPbrDetected(detectPbrMaterials(sneaker));
-        setFileSizeDisplay('Sample Preview');
-        setConversionState((prev) => ({
-          ...prev,
-          stats,
-        }));
-      } catch {
-        // Ignore preview error
-      }
-    });
-    return () => window.cancelAnimationFrame(frameId);
+  const cancelOperation = useCallback(() => {
+    operationRef.current++;
+    busyRef.current = false;
   }, []);
 
-  // Handle file selection (Choose File, Drag & Drop, or Sample Model)
-  const handleFile = useCallback(
-    async (file: File, isSample = false) => {
-      const ext = '.' + (file.name.split('.').pop()?.toLowerCase() ?? '');
-      const isValid = config.acceptedFileTypes.some(
-        (allowed) => allowed.toLowerCase() === ext
-      );
-
-      if (!isValid) {
-        setConversionState({
-          phase: 'error',
-          progress: 0,
-          statusMessage: 'Invalid file format',
-          errorMessage: `Please select a valid ${config.inputExtension} file. You selected: ${file.name}`,
-        });
-        return;
-      }
-
-      const maxBytes = config.maxFileSizeMB * 1024 * 1024;
-      if (file.size > maxBytes) {
-        setConversionState({
-          phase: 'error',
-          progress: 0,
-          statusMessage: 'File exceeds size limit',
-          errorMessage: `File size (${formatBytes(file.size)}) exceeds the ${config.maxFileSizeMB} MB browser memory limit.`,
-        });
-        return;
-      }
-
+  useEffect(() => {
+    return () => {
+      cancelOperation();
       revokePreviousUrl();
-      setActiveFile(file);
-      setConversionState({
-        phase: 'reading',
-        progress: 10,
-        statusMessage: `Reading ${file.name}...`,
-        sourceFile: {
-          name: file.name,
-          size: file.size,
-          extension: ext,
-        },
-      });
+    };
+  }, [cancelOperation, revokePreviousUrl]);
 
-      try {
-        const formatKey = ext.replace('.', '') as InputFormat;
-        const parsed = await parseModelForPreview(file, formatKey);
-
-        setPreviewObject(parsed.object);
-        setPbrDetected(parsed.pbrDetected);
-        setFileSizeDisplay(formatBytes(file.size));
-        setConversionState({
-          phase: 'idle',
-          progress: 0,
-          statusMessage: `${file.name} loaded and ready to convert.`,
-          sourceFile: {
-            name: file.name,
-            size: file.size,
-            extension: ext,
-          },
-          stats: parsed.stats,
-        });
-
-        trackEvent('file_loaded', {
-          tool_id: config.id,
-          extension: formatKey,
-          is_sample: isSample,
-          file_size_kb: Math.round(file.size / 1024),
-        });
-      } catch (err: unknown) {
-        const errorMsg =
-          err instanceof Error
-            ? err.message
-            : 'Failed to parse 3D file. Please ensure it is not corrupt.';
-        setConversionState({
-          phase: 'error',
-          progress: 0,
-          statusMessage: 'Failed to inspect model',
-          errorMessage: errorMsg,
-          sourceFile: {
-            name: file.name,
-            size: file.size,
-            extension: ext,
-          },
-        });
-        trackEvent('conversion_failed', {
-          tool_id: config.id,
-          stage: 'parse',
-        });
-      }
-    },
-    [config, revokePreviousUrl]
-  );
-
-  // Load procedural sample model
-  const handleLoadSample = useCallback(async () => {
-    try {
-      const sampleFile = await getSampleModel(config.id);
-      await handleFile(sampleFile, true);
-    } catch (err) {
-      console.error(err);
-    }
-  }, [config.id, handleFile]);
-
-  // Reset workspace back to idle
-  const handleReset = useCallback(() => {
-    revokePreviousUrl();
-    setActiveFile(null);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
-    }
-    const sneaker = createReferenceSneaker();
-    setPreviewObject(sneaker);
-    setPbrDetected(detectPbrMaterials(sneaker));
-    setFileSizeDisplay('Sample Preview');
+  const showSamplePreview = useCallback(() => {
+    const object = createReferenceSneaker();
+    setPreview({ object, pbrDetected: detectPbrMaterials(object) });
     setConversionState({
       phase: 'idle',
       progress: 0,
       statusMessage: '',
-      stats: computeModelStats(sneaker),
+      stats: computeModelStats(object),
     });
-  }, [revokePreviousUrl]);
+  }, []);
 
-  // Trigger conversion using activeFile (or sample fallback if user clicks Convert directly)
-  const handleStartConversion = useCallback(async () => {
-    let file = activeFile;
-    if (!file) {
-      file = await getSampleModel(config.id);
-      setActiveFile(file);
+  // The preview uses browser APIs, so initialize it after hydration.
+  useEffect(() => {
+    const operation = operationRef.current;
+    const frame = requestAnimationFrame(() => {
+      if (operation === operationRef.current) showSamplePreview();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [showSamplePreview]);
+
+  async function runOperation(
+    stage: 'parse' | 'export',
+    action: (operation: number) => Promise<void>
+  ) {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    const operation = ++operationRef.current;
+    try {
+      await action(operation);
+    } catch (error) {
+      if (operation !== operationRef.current) return;
+      setConversionState((previous) => ({
+        ...previous,
+        phase: 'error',
+        statusMessage: stage === 'parse' ? 'Failed to inspect model' : 'Conversion failed',
+        errorMessage: error instanceof Error ? error.message : 'Could not process this model.',
+      }));
+      trackEvent('conversion_failed', { tool_id: config.id, stage });
+    } finally {
+      if (operation === operationRef.current) busyRef.current = false;
+    }
+  }
+
+  async function inspectModel(upload: ModelSelection, isSample: boolean, operation: number) {
+    const { file, companions } = upload;
+    revokePreviousUrl();
+    parsedModelRef.current = null;
+    setSelection(upload);
+    setPreview(null);
+    setConversionState({
+      phase: 'reading',
+      progress: 15,
+      statusMessage: `Reading ${file.name} and its assets…`,
+    });
+
+    const { loadModel } = await import('../lib/converter');
+    const parsed = await loadModel(file, companions);
+    if (operation !== operationRef.current) return null;
+    parsedModelRef.current = parsed;
+    setPreview(parsed);
+    setConversionState({
+      phase: 'idle',
+      progress: 0,
+      statusMessage: '',
+      warnings: parsed.warnings,
+      stats: parsed.stats,
+    });
+    trackEvent('file_loaded', {
+      tool_id: config.id,
+      extension: getModelFormat(file.name) ?? '',
+      is_sample: isSample,
+      file_size_kb: Math.round(file.size / 1024),
+    });
+    return parsed;
+  }
+
+  function handleFiles(files: File[]) {
+    if (!files.length || busyRef.current) return;
+    const modelFiles = files.filter((file) => getModelFormat(file.name));
+    const model = modelFiles[0];
+    const canAddCompanions = selection && getModelFormat(selection.file.name) !== 'stl';
+    let upload: ModelSelection;
+    if (modelFiles.length === 1 && config.acceptedFileTypes.includes(`.${getModelFormat(model.name)}`)) {
+      upload = { file: model, companions: files.filter((file) => file !== model) };
+    } else if (!modelFiles.length && canAddCompanions) {
+      const companions = new Map([...selection.companions, ...files].map((file) => [getFilePath(file), file]));
+      upload = { file: selection.file, companions: [...companions.values()] };
+    } else {
+      setConversionState((previous) => ({
+        ...previous,
+        errorMessage: `Select one model in a supported format (${config.acceptedFileTypes.join(', ')}).`,
+      }));
+      return;
     }
 
-    try {
+    const totalBytes = upload.file.size + upload.companions.reduce((total, file) => total + file.size, 0);
+    if (totalBytes > config.maxFileSizeMB * 1024 * 1024) {
+      setConversionState((previous) => ({
+        ...previous,
+        errorMessage: `The selected files total ${formatBytes(totalBytes)}. The limit is ${config.maxFileSizeMB} MB.`,
+      }));
+      return;
+    }
+
+    void runOperation('parse', (operation) => inspectModel(upload, false, operation).then(() => {}));
+  }
+
+  async function prepareSample(operation: number) {
+    revokePreviousUrl();
+    parsedModelRef.current = null;
+    setSelection(null);
+    setConversionState({ phase: 'reading', progress: 10, statusMessage: 'Preparing sample model…' });
+    const file = await getSampleModel(config.id);
+    return operation === operationRef.current ? { file, companions: [] } : null;
+  }
+
+  function handleLoadSample() {
+    void runOperation('parse', async (operation) => {
+      const sample = await prepareSample(operation);
+      if (sample) await inspectModel(sample, true, operation);
+    });
+  }
+
+  function handleReset() {
+    cancelOperation();
+    parsedModelRef.current = null;
+    revokePreviousUrl();
+    setSelection(null);
+    showSamplePreview();
+  }
+
+  function handleStartConversion() {
+    void runOperation('export', async (operation) => {
+      let upload = selection;
+      let parsed = parsedModelRef.current;
+      if (!upload) {
+        upload = await prepareSample(operation);
+        if (upload) parsed = await inspectModel(upload, true, operation);
+      }
+      if (!upload || !parsed || operation !== operationRef.current) return;
+
       revokePreviousUrl();
+      setConversionState({
+        phase: 'exporting',
+        progress: 80,
+        statusMessage: `Packaging .${targetFormat.toUpperCase()}…`,
+        stats: parsed.stats,
+        warnings: parsed.warnings,
+      });
       trackEvent('conversion_started', {
         tool_id: config.id,
         target_format: targetFormat,
         max_texture_size: textureQuality,
       });
-      setConversionState((prev) => ({
-        ...prev,
-        phase: 'parsing',
-        progress: 25,
-        statusMessage: 'Processing model geometry and textures...',
-        errorMessage: undefined,
-      }));
 
-      const result = await convert3DModel(
-        config.id,
-        file,
-        (phase, pct, msg) => {
-          setConversionState((prev) => ({
-            ...prev,
-            phase,
-            progress: pct,
-            statusMessage: msg,
-          }));
-        },
-        {
-          targetFormat,
-          maxTextureSize: textureQuality,
-        }
-      );
+      const { exportModel } = await import('../lib/converter');
+      const result = await exportModel(parsed, upload.file.name, targetFormat, textureQuality);
+      if (operation !== operationRef.current) return;
 
-      previousDownloadUrlRef.current = result.downloadUrl;
-      setPreviewObject(result.previewObject);
-      setPbrDetected(result.pbrDetected);
-      setFileSizeDisplay(formatBytes(result.outputSize));
-
+      const downloadUrl = URL.createObjectURL(result.blob);
+      previousDownloadUrlRef.current = downloadUrl;
       setConversionState({
         phase: 'completed',
         progress: 100,
         statusMessage: 'Conversion completed!',
-        sourceFile: {
-          name: file.name,
-          size: file.size,
-          extension: '.' + (file.name.split('.').pop()?.toLowerCase() ?? ''),
-        },
-        resultBlob: result.blob,
-        downloadUrl: result.downloadUrl,
+        downloadUrl,
         outputFileName: result.outputFileName,
-        outputSize: result.outputSize,
-        stats: result.stats,
+        outputSize: result.blob.size,
+        warnings: result.warnings,
+        stats: parsed.stats,
       });
-
-      confetti({
-        particleCount: 80,
-        spread: 70,
-        origin: { y: 0.6 },
-        colors: ['#f97316', '#3b82f6', '#10b981', '#6366f1'],
-      });
-
       trackEvent('conversion_completed', {
         tool_id: config.id,
         target_format: targetFormat,
         max_texture_size: textureQuality,
-        output_size_kb: Math.round(result.outputSize / 1024),
-        triangles: result.stats.triangles,
+        output_size_kb: Math.round(result.blob.size / 1024),
+        triangles: parsed.stats.triangles,
       });
 
-      // Trigger automatic browser download
-      const a = document.createElement('a');
-      a.href = result.downloadUrl;
-      a.download = result.outputFileName;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-    } catch (err: unknown) {
-      const errorMsg =
-        err instanceof Error
-          ? err.message
-          : 'Conversion failed unexpectedly. Please check your model geometry.';
-      setConversionState((prev) => ({
-        ...prev,
-        phase: 'error',
-        statusMessage: 'Conversion failed',
-        errorMessage: errorMsg,
-      }));
-      trackEvent('conversion_failed', {
-        tool_id: config.id,
-        stage: 'export',
-      });
-    }
-  }, [activeFile, config.id, revokePreviousUrl, targetFormat, textureQuality]);
+      const link = document.createElement('a');
+      link.href = downloadUrl;
+      link.download = result.outputFileName;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      void import('canvas-confetti').then(({ default: confetti }) => confetti({
+        particleCount: 80,
+        spread: 70,
+        origin: { y: 0.6 },
+        colors: ['#f97316', '#3b82f6', '#10b981', '#6366f1'],
+        disableForReducedMotion: true,
+      })).catch(() => {});
+    });
+  }
 
-  const isConverting =
-    conversionState.phase === 'reading' ||
-    conversionState.phase === 'parsing' ||
-    conversionState.phase === 'optimizing' ||
-    conversionState.phase === 'exporting';
+  const activeFile = selection?.file;
+  const supportsCompanions = config.id !== 'stl-to-glb';
+  const isBusy = conversionState.phase === 'reading' || conversionState.phase === 'exporting';
+  const cannotConvert = isBusy || (Boolean(selection) && !preview);
+  const fileSizeText = conversionState.outputSize !== undefined
+    ? formatBytes(conversionState.outputSize)
+    : activeFile ? formatBytes(activeFile.size) : 'Sample Preview';
 
   return (
     <div className="w-full space-y-6">
@@ -318,11 +282,15 @@ export default function ConverterWorkspace({ config }: Props) {
         type="file"
         ref={fileInputRef}
         onChange={(e) => {
-          if (e.target.files && e.target.files[0]) {
-            handleFile(e.target.files[0]);
-          }
+          handleFiles(Array.from(e.currentTarget.files ?? []));
+          e.currentTarget.value = '';
         }}
-        accept={config.acceptedFileTypes.join(',')}
+        accept={[
+          ...config.acceptedFileTypes,
+          ...(supportsCompanions ? companionExtensions : []),
+        ].join(',')}
+        multiple={supportsCompanions}
+        disabled={isBusy}
         className="hidden"
       />
 
@@ -356,17 +324,17 @@ export default function ConverterWorkspace({ config }: Props) {
       <div
         onDragOver={(e) => {
           e.preventDefault();
-          setIsDragOver(true);
+          if (!isBusy) setIsDragOver(true);
         }}
         onDragLeave={() => setIsDragOver(false)}
         onDrop={(e) => {
           e.preventDefault();
           setIsDragOver(false);
-          if (e.dataTransfer.files?.[0]) {
-            handleFile(e.dataTransfer.files[0]);
-          }
+          handleFiles(Array.from(e.dataTransfer.files));
         }}
-        onClick={() => fileInputRef.current?.click()}
+        onClick={() => {
+          if (!isBusy) fileInputRef.current?.click();
+        }}
         className={`w-full rounded-2xl border-2 border-dashed bg-white p-8 text-center cursor-pointer transition-all shadow-2xs ${
           isDragOver
             ? 'border-blue-500 bg-blue-50/50 scale-[1.005]'
@@ -394,28 +362,41 @@ export default function ConverterWorkspace({ config }: Props) {
             {activeFile ? (
               <span className="inline-flex items-center gap-2 text-emerald-700">
                 <FileCheck2 className="h-5 w-5" />
-                Loaded: {activeFile.name} ({formatBytes(activeFile.size)})
+                {preview ? 'Loaded' : 'Selected'}: {activeFile.name} ({formatBytes(activeFile.size)})
               </span>
             ) : (
               `Drag & Drop ${config.inputExtension.toUpperCase()} file here (Max ${config.maxFileSizeMB}MB)`
             )}
           </h2>
 
+          {supportsCompanions && (
+            <p className="max-w-md text-xs text-gray-600">
+              {selection?.companions.length
+                ? `${selection.companions.length} companion ${selection.companions.length === 1 ? 'file' : 'files'} selected. `
+                : ''}
+              {config.id === 'obj-to-glb'
+                ? 'Choose the OBJ with its MTL and texture files, or add them after selecting the OBJ.'
+                : 'Choose the model with any companion material, texture, or buffer files it references.'}
+            </p>
+          )}
+
           <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
             <span className="text-xs text-gray-400 font-medium">or</span>
             <button
               type="button"
+              disabled={isBusy}
               onClick={(e) => {
                 e.stopPropagation();
                 fileInputRef.current?.click();
               }}
               className="rounded-lg bg-[#0f172a] hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm px-6 py-2 shadow-xs transition-all active:scale-95"
             >
-              Choose File
+              {supportsCompanions ? 'Choose Files' : 'Choose File'}
             </button>
 
             <button
               type="button"
+              disabled={isBusy}
               onClick={(e) => {
                 e.stopPropagation();
                 handleLoadSample();
@@ -433,9 +414,9 @@ export default function ConverterWorkspace({ config }: Props) {
         {/* Left Column: Interactive 3D Live Preview + Real Mesh Stats */}
         <div className="lg:col-span-8 flex flex-col gap-4">
           <ThreeCanvas
-            object={previewObject}
-            fileSizeText={fileSizeDisplay}
-            pbrDetected={pbrDetected}
+            object={preview?.object ?? null}
+            fileSizeText={fileSizeText}
+            pbrDetected={preview?.pbrDetected ?? false}
           />
 
           {conversionState.stats && (
@@ -461,6 +442,7 @@ export default function ConverterWorkspace({ config }: Props) {
               <div className="relative">
                 <select
                   id="target-format-select"
+                  disabled={isBusy}
                   value={targetFormat}
                   onChange={(e) => setTargetFormat(e.target.value as OutputFormat)}
                   className="w-full appearance-none rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-gray-800 shadow-2xs focus:border-blue-500 focus:outline-none"
@@ -483,6 +465,7 @@ export default function ConverterWorkspace({ config }: Props) {
               <div className="relative">
                 <select
                   id="texture-quality-select"
+                  disabled={isBusy}
                   value={textureQuality}
                   onChange={(e) =>
                     setTextureQuality(Number(e.target.value) as TextureResolution)
@@ -498,7 +481,7 @@ export default function ConverterWorkspace({ config }: Props) {
             </div>
 
             {/* Progress indicator when converting */}
-            {isConverting && (
+            {isBusy && (
               <div className="space-y-1.5 pt-2">
                 <div className="flex justify-between text-[11px] text-gray-600 font-medium">
                   <span className="flex items-center gap-1">
@@ -515,6 +498,12 @@ export default function ConverterWorkspace({ config }: Props) {
                 </div>
               </div>
             )}
+
+            {conversionState.warnings?.length ? (
+              <ul className="space-y-1 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900" role="status">
+                {conversionState.warnings.map((warning) => <li key={warning}>{warning}</li>)}
+              </ul>
+            ) : null}
 
             {/* Completion banner with manual re-download */}
             {conversionState.phase === 'completed' && conversionState.downloadUrl && (
@@ -549,7 +538,7 @@ export default function ConverterWorkspace({ config }: Props) {
 
             {/* Error banner if any */}
             {conversionState.errorMessage && (
-              <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 space-y-1">
+              <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 space-y-1" role="alert">
                 <span className="font-bold flex items-center gap-1">
                   <AlertCircle className="h-3.5 w-3.5 text-red-500" />
                   Conversion Error
@@ -561,18 +550,18 @@ export default function ConverterWorkspace({ config }: Props) {
             {/* Big Orange Button */}
             <button
               type="button"
-              disabled={isConverting}
+              disabled={cannotConvert}
               onClick={() => handleStartConversion()}
               className={`w-full rounded-xl py-3.5 px-4 text-sm font-bold text-white shadow-md transition-all active:scale-98 ${
-                isConverting
+                cannotConvert
                   ? 'bg-orange-400 cursor-not-allowed'
                   : 'bg-[#ff6b00] hover:bg-[#ea580c] shadow-orange-500/25'
               }`}
             >
-              {isConverting ? (
+              {isBusy ? (
                 <span className="flex items-center justify-center gap-2">
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Converting...
+                  Working…
                 </span>
               ) : (
                 `Convert & Download (.${targetFormat.toUpperCase()})`

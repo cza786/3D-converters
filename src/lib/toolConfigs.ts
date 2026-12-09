@@ -26,14 +26,15 @@ export const TOOL_CONFIGS: Record<ToolId, ToolConfig> = {
     highlights: [
       'iOS AR Quick Look compatible',
       'Embedded PBR materials & textures',
+      'Reads Draco, Meshopt, and Basis/KTX2 assets',
       'Zero server upload (100% Client-side)',
       'Inspect before downloading in 3D',
     ],
     howItWorksSteps: [
       {
         step: 1,
-        title: 'Upload your GLB or glTF',
-        description: 'Drag and drop your .glb or .gltf 3D model into the converter zone or choose a file from your computer.',
+        title: 'Select your GLB or glTF',
+        description: 'Choose your .glb or .gltf from disk. Include any .bin or image files the model references.',
       },
       {
         step: 2,
@@ -61,6 +62,11 @@ export const TOOL_CONFIGS: Record<ToolId, ToolConfig> = {
         question: 'Does this converter preserve textures and materials?',
         answer:
           'Yes. The USDZ exporter packages standard PBR textures, diffuse colors, roughness, and metalness maps directly into the USDZ archive using Apple QuickLook compatibility presets.',
+      },
+      {
+        question: 'What happens to animations in USDZ?',
+        answer:
+          'USDZ includes object motion from the first animation clip. Choose GLB to keep skeletal animation, morph targets, and additional clips.',
       },
       {
         question: 'Are my proprietary 3D CAD/model files uploaded to any servers?',
@@ -92,21 +98,21 @@ export const TOOL_CONFIGS: Record<ToolId, ToolConfig> = {
     acceptedFileTypes: ['.obj'],
     maxFileSizeMB: 150,
     description:
-      'Transform traditional Wavefront OBJ mesh files into lightweight, modern binary GLB files with optimized geometry buffers for Three.js, WebGL, and games.',
+      'Convert Wavefront OBJ meshes and their companion materials and textures into a single GLB for Three.js, WebGL, and games.',
     metaDescription:
       'Free client-side OBJ to GLB converter. Convert Wavefront OBJ 3D meshes to binary GLB format directly in your browser. Fast, private, and SEO-ready.',
     iconName: 'Box',
     highlights: [
       'Converts Wavefront OBJ to binary GLB',
-      'Drastic file size compression',
-      'Optimized indexed buffer geometries',
+      'Loads linked MTL materials and textures',
+      'Packages geometry and textures in one file',
       'Ready for WebGL, Three.js & game engines',
     ],
     howItWorksSteps: [
       {
         step: 1,
-        title: 'Upload your OBJ file',
-        description: 'Drag and drop your .obj file into the converter box. No file upload waiting times—it reads directly from your disk.',
+        title: 'Select your OBJ and its assets',
+        description: 'Choose the .obj, any referenced .mtl files, and the texture images. The converter reads them directly from your disk.',
       },
       {
         step: 2,
@@ -120,20 +126,20 @@ export const TOOL_CONFIGS: Record<ToolId, ToolConfig> = {
       },
       {
         step: 4,
-        title: 'Download Optimized GLB',
-        description: 'Download your ready-to-use GLB file, dramatically smaller and faster to load in WebGL applications than legacy OBJ files.',
+        title: 'Download GLB',
+        description: 'Download the GLB with embedded geometry and supported textures. File size depends on the mesh and chosen texture resolution.',
       },
     ],
     faqs: [
       {
         question: 'Why should I convert OBJ to GLB?',
         answer:
-          'Wavefront OBJ is an uncompressed ASCII text format from the 1980s that requires heavy parsing and can be tens or hundreds of megabytes. GLB is modern binary glTF: it stores GPU-ready typed arrays, loads up to 10x faster in browsers, and embeds all buffers into a single file.',
+          'GLB stores geometry in binary buffers and can embed materials and textures in one file for web viewers.',
       },
       {
         question: 'Does the converter calculate vertex normals if missing?',
         answer:
-          'Yes! If your OBJ file does not contain explicit vertex normals (`vn`), our converter automatically computes smooth vertex normals across polygon faces so the exported GLB shades cleanly under dynamic lighting.',
+          'Yes. The converter supplies normals when the OBJ has no explicit vertex normals.',
       },
       {
         question: 'Can I use the converted GLB in Three.js or React Three Fiber?',
@@ -143,7 +149,7 @@ export const TOOL_CONFIGS: Record<ToolId, ToolConfig> = {
       {
         question: 'What if my OBJ references external MTL or image textures?',
         answer:
-          'Stand-alone OBJ files will be generated with a high quality PBR standard material. For textured models, ensure textures are mapped or you can inspect geometry integrity directly in our live 3D viewport.',
+          'Select the referenced MTL files and texture images with your OBJ. If a companion file is missing, the workspace shows which file to add and lets you inspect the available geometry.',
       },
     ],
   },
@@ -171,7 +177,7 @@ export const TOOL_CONFIGS: Record<ToolId, ToolConfig> = {
     iconName: 'Layers',
     highlights: [
       'Parses binary & ASCII FBX models',
-      'Transforms complex Autodesk nodes to glTF',
+      'Preserves supported animation clips and skins in GLB',
       'Instant interactive 3D inspection',
       'Zero cloud storage or third-party tracking',
     ],
@@ -179,7 +185,7 @@ export const TOOL_CONFIGS: Record<ToolId, ToolConfig> = {
       {
         step: 1,
         title: 'Select your FBX file',
-        description: 'Drop any FBX (binary or ASCII 7.0+) into the upload area or click browse.',
+        description: 'Choose a supported binary or ASCII FBX. Include separate texture images if the FBX references them.',
       },
       {
         step: 2,
@@ -189,7 +195,7 @@ export const TOOL_CONFIGS: Record<ToolId, ToolConfig> = {
       {
         step: 3,
         title: 'Export to Binary GLB',
-        description: 'Convert FBX node hierarchy into standardized glTF 2.0 binary chunks right inside browser memory.',
+        description: 'Package the FBX hierarchy, materials, and supported animation clips into a binary GLB in your browser.',
       },
       {
         step: 4,
@@ -206,7 +212,7 @@ export const TOOL_CONFIGS: Record<ToolId, ToolConfig> = {
       {
         question: 'Why convert FBX to GLB instead of using FBX directly on the web?',
         answer:
-          'FBX is a complex proprietary Autodesk format with large file sizes and heavy CPU parsing overhead. GLB is the Khronos Group official web standard: it is binary, compressed, GPU-ready, and parses orders of magnitude faster.',
+          'GLB packages the model in a single glTF 2.0 file that web viewers such as Three.js and <model-viewer> can load directly.',
       },
       {
         question: 'Does the converter handle model hierarchy and scaling?',
@@ -233,14 +239,14 @@ export const TOOL_CONFIGS: Record<ToolId, ToolConfig> = {
     acceptedFileTypes: ['.stl'],
     maxFileSizeMB: 150,
     description:
-      'Convert binary and ASCII STL meshes from 3D printing or CAD tools into lightweight, PBR-shaded binary GLB files ready for WebGL, Three.js, and AR.',
+      'Convert binary and ASCII STL meshes from CAD and 3D printing tools into GLB files with a PBR material for web viewers.',
     metaDescription:
       'Free client-side STL to GLB converter. Transform binary and ASCII STL CAD or 3D printing meshes into web-ready GLB files in your browser with zero uploads.',
     iconName: 'Cpu',
     highlights: [
       'Supports binary & ASCII .stl files',
       'Applies clean PBR Standard materials',
-      'Auto-computes smooth vertex normals',
+      'Preserves STL facets and dimensions',
       '100% private for CAD & NDA prototypes',
     ],
     howItWorksSteps: [
@@ -260,7 +266,7 @@ export const TOOL_CONFIGS: Record<ToolId, ToolConfig> = {
         step: 3,
         title: 'Assign PBR Material & Package',
         description:
-          'Quick3DConvert automatically computes vertex normals and packages your raw STL triangles into an indexed binary GLB container.',
+          'The converter keeps your STL triangle geometry and packages it with normals and a material in a binary GLB container.',
       },
       {
         step: 4,
@@ -278,7 +284,7 @@ export const TOOL_CONFIGS: Record<ToolId, ToolConfig> = {
       {
         question: 'Why convert STL to GLB for websites and storefronts?',
         answer:
-          'STL only stores raw triangle facets without material definitions, hierarchy, or compression. Converting STL to binary GLB adds PBR material support, cuts download overhead, and lets you embed the model directly in Three.js or <model-viewer>.',
+          'GLB adds a PBR material and works directly with Three.js and <model-viewer>. Small binary STL files can grow because GLB includes material and scene metadata.',
       },
       {
         question: 'Are proprietary CAD or prototype STL files uploaded anywhere?',
@@ -320,7 +326,7 @@ export const TOOL_CONFIGS: Record<ToolId, ToolConfig> = {
         step: 1,
         title: 'Drop Any Supported 3D File',
         description:
-          'Load a .glb, .gltf, .obj, .fbx, or .stl asset from disk or click Try Sample Model to test immediately.',
+          'Load a .glb, .gltf, .obj, .fbx, or .stl from disk. Include any companion files it references, or click Try Sample Model.',
       },
       {
         step: 2,

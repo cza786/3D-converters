@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import type { ToolId } from './types';
 
 /**
@@ -176,18 +175,12 @@ f 16 10 15
 `;
 
 /**
- * Valid ASCII FBX 7.4 cube mesh with chamfered geometry
+ * ASCII FBX 7.4 cube mesh
  */
 const SAMPLE_FBX_DATA = `; FBX 7.4.0 project file
 FBXHeaderExtension:  {
 	FBXHeaderVersion: 1003
 	FBXVersion: 7400
-}
-Definitions:  {
-	Version: 100
-	Count: 2
-	ObjectType: "Model" { Count: 1 }
-	ObjectType: "Geometry" { Count: 1 }
 }
 Objects:  {
 	Geometry: 1000, "Geometry::", "Mesh" {
@@ -195,7 +188,7 @@ Objects:  {
 			a: -1.0,-1.0,-1.0, 1.0,-1.0,-1.0, 1.0,1.0,-1.0, -1.0,1.0,-1.0, -1.0,-1.0,1.0, 1.0,-1.0,1.0, 1.0,1.0,1.0, -1.0,1.0,1.0
 		}
 		PolygonVertexIndex: *24 {
-			a: 0,1,2,-4, 4,5,6,-8, 0,1,5,-5, 2,3,7,-7, 0,3,7,-5, 1,2,6,-6
+			a: 0,3,2,-2, 4,5,6,-8, 0,1,5,-5, 3,7,6,-3, 0,4,7,-4, 1,2,6,-6
 		}
 		GeometryVersion: 124
 	}
@@ -280,11 +273,11 @@ endsolid CrystalPyramid
  */
 export async function getSampleModel(toolId: ToolId): Promise<File> {
   if (toolId === 'glb-to-usdz' || toolId === '3d-viewer') {
+    const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js');
     const sneaker = createReferenceSneaker();
     const exporter = new GLTFExporter();
     const glbBuffer = (await exporter.parseAsync(sneaker, {
       binary: true,
-      embedImages: true,
     })) as ArrayBuffer;
 
     return new File([glbBuffer], 'cyber-sneaker.glb', { type: 'model/gltf-binary' });

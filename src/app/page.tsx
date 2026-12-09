@@ -5,7 +5,7 @@ import DeskWorkplaceIllustration from '../components/DeskWorkplaceIllustration';
 import FormatComparison from '../components/FormatComparison';
 import JsonLd from '../components/JsonLd';
 import { GUIDE_ARTICLES } from '../lib/guidesData';
-import { SITE_NAME, SITE_URL } from '../lib/siteConfig';
+import { CONTACT_EMAIL, SITE_NAME, SITE_URL } from '../lib/siteConfig';
 import { ArrowRight, CheckCircle2, ShieldCheck, BookOpen } from 'lucide-react';
 
 export default function HomePage() {
@@ -23,6 +23,13 @@ export default function HomePage() {
     '@type': 'Organization',
     name: SITE_NAME,
     url: SITE_URL,
+    email: CONTACT_EMAIL,
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'customer support',
+      email: CONTACT_EMAIL,
+      url: `${SITE_URL}/contact`,
+    },
   };
 
   const cards: CardData[] = [

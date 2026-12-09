@@ -2,12 +2,11 @@ import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ShieldCheck, Cpu, Sparkles, ArrowRight } from 'lucide-react';
-import { SITE_NAME } from '../../lib/siteConfig';
+import { CONTACT_EMAIL, SITE_DOMAIN, SITE_NAME, SITE_URL } from '../../lib/siteConfig';
 
 export const metadata: Metadata = {
   title: 'About Us',
-  description:
-    'Learn how Quick3DConvert converts GLB, glTF, OBJ, and FBX 3D assets directly inside your browser using Three.js and WebGL with zero server uploads.',
+  description: `Learn how ${SITE_NAME} converts GLB, glTF, OBJ, and FBX 3D assets directly inside your browser using Three.js and WebGL with zero server uploads.`,
   alternates: { canonical: '/about' },
 };
 
@@ -60,7 +59,7 @@ export default function AboutPage() {
         <p className="text-sm text-gray-600 leading-relaxed">
           {SITE_NAME} moves the entire pipeline—parsing, live 3D inspection, texture resizing via HTML5 Canvas, and binary glTF/USDZ packaging—into your local browser session. Once the page loads, conversions run directly on your CPU and GPU.
         </p>
-        <div className="pt-2 flex flex-wrap gap-3">
+        <div className="pt-2 flex flex-wrap items-center gap-3">
           <Link
             href="/glb-to-usdz"
             className="inline-flex items-center gap-1.5 rounded-lg bg-[#0f172a] px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition-colors"
@@ -73,6 +72,19 @@ export default function AboutPage() {
           >
             Contact Our Team
           </Link>
+          <a
+            href={`mailto:${CONTACT_EMAIL}`}
+            className="text-xs font-semibold text-blue-600 hover:text-blue-700 underline"
+          >
+            {CONTACT_EMAIL}
+          </a>
+          <span className="text-xs text-gray-400">·</span>
+          <a
+            href={SITE_URL}
+            className="text-xs font-medium text-gray-600 hover:text-gray-900"
+          >
+            {SITE_DOMAIN}
+          </a>
         </div>
       </section>
     </div>

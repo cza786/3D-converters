@@ -1,7 +1,8 @@
 import React from 'react';
 import Link from 'next/link';
 import { Logo3DCube } from './CardIllustrations';
-import { Shield, Cpu, Lock, Sparkles } from 'lucide-react';
+import { CONTACT_EMAIL, SITE_DOMAIN, SITE_NAME, SITE_URL } from '../lib/siteConfig';
+import { Shield, Cpu, Lock, Sparkles, Mail, Globe } from 'lucide-react';
 
 export default function Footer() {
   const currentYear = 2026;
@@ -14,7 +15,7 @@ export default function Footer() {
             <Link href="/" className="flex items-center gap-2">
               <Logo3DCube className="h-6 w-6" />
               <span className="text-lg font-extrabold text-gray-900 tracking-tight">
-                Quick3DConvert
+                {SITE_NAME}
               </span>
             </Link>
             <p className="text-xs sm:text-sm text-gray-500 max-w-md leading-relaxed">
@@ -33,6 +34,22 @@ export default function Footer() {
                 <Sparkles className="h-3 w-3 text-orange-600" />
                 Apple AR Quick Look
               </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-gray-500">
+              <a
+                href={SITE_URL}
+                className="inline-flex items-center gap-1.5 hover:text-blue-600 transition-colors"
+              >
+                <Globe className="h-3.5 w-3.5 text-gray-400" />
+                <span>{SITE_DOMAIN}</span>
+              </a>
+              <a
+                href={`mailto:${CONTACT_EMAIL}`}
+                className="inline-flex items-center gap-1.5 hover:text-blue-600 transition-colors"
+              >
+                <Mail className="h-3.5 w-3.5 text-gray-400" />
+                <span>{CONTACT_EMAIL}</span>
+              </a>
             </div>
           </div>
 
@@ -145,7 +162,7 @@ export default function Footer() {
 
         {/* Bottom Bar */}
         <div className="border-t border-gray-100 pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-400 gap-3">
-          <p>© {currentYear} Quick3DConvert. All rights reserved.</p>
+          <p>© {currentYear} {SITE_NAME}. All rights reserved.</p>
           <div className="flex items-center gap-2 text-gray-500">
             <Shield className="h-3.5 w-3.5 text-emerald-600" />
             <span>100% Client-Side Privacy: files never leave your computer</span>
