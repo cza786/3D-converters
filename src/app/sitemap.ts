@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 import { SITE_URL } from '../lib/siteConfig';
 import { GUIDE_ARTICLES } from '../lib/guidesData';
 
-const LAST_MODIFIED = '2026-11-25';
+const LAST_MODIFIED = '2026-12-22';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes: MetadataRoute.Sitemap = [

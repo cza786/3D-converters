@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { ChevronDown, CheckCircle2, ArrowRight, BookOpen, Code2 } from 'lucide-react';
 import type { ToolConfig } from '../lib/types';
 import { SITE_NAME } from '../lib/siteConfig';
+import { TOOL_CONFIGS } from '../lib/toolConfigs';
+import { GUIDE_ARTICLES } from '../lib/guidesData';
 import FormatComparison from './FormatComparison';
 
 interface Props {
@@ -13,6 +15,13 @@ interface Props {
 
 export default function ToolPageBottom({ config }: Props) {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
+  const relatedTools = Object.values(TOOL_CONFIGS).filter(
+    (tool) => tool.id !== config.id
+  );
+  const relatedGuides = [
+    ...GUIDE_ARTICLES.filter((g) => g.relatedToolHref === `/${config.id}`),
+    ...GUIDE_ARTICLES.filter((g) => g.relatedToolHref !== `/${config.id}`),
+  ].slice(0, 3);
 
   return (
     <div className="mt-16 space-y-12 border-t border-gray-200 pt-12">
@@ -151,14 +160,93 @@ export default function ToolPageBottom({ config }: Props) {
                   />
                 </button>
 
-                {isOpen && (
-                  <div className="px-4 pb-4 pt-1 text-xs sm:text-sm text-gray-600 leading-relaxed border-t border-gray-50">
-                    <p>{faq.answer}</p>
-                  </div>
-                )}
+                <div
+                  className={
+                    isOpen
+                      ? 'px-4 pb-4 pt-1 text-xs sm:text-sm text-gray-600 leading-relaxed border-t border-gray-50'
+                      : 'hidden'
+                  }
+                >
+                  <p>{faq.answer}</p>
+                </div>
               </div>
             );
           })}
+        </div>
+      </section>
+
+      {/* 5. Related 3D Converters & Guides (Internal Linking) */}
+      <section
+        aria-labelledby="related-tools-heading"
+        className="border-t border-gray-200 pt-12 space-y-8"
+      >
+        <div className="text-center max-w-2xl mx-auto">
+          <h2
+            id="related-tools-heading"
+            className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight"
+          >
+            More Free Browser 3D Tools
+          </h2>
+          <p className="mt-2 text-sm text-gray-600">
+            Convert and inspect other 3D &amp; AR file formats with 100% client-side privacy.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {relatedTools.map((tool) => (
+            <Link
+              key={tool.id}
+              href={`/${tool.id}`}
+              className="group rounded-2xl border border-gray-200 bg-white p-5 shadow-2xs hover:border-blue-300 hover:shadow-sm transition-all flex flex-col justify-between"
+            >
+              <div>
+                <span className="inline-block text-[11px] font-bold text-blue-700 bg-blue-50 border border-blue-100 rounded-full px-2.5 py-0.5 mb-2">
+                  {tool.badge}
+                </span>
+                <h3 className="text-sm font-bold text-gray-900 group-hover:text-blue-600 transition-colors">
+                  {tool.title}
+                </h3>
+                <p className="mt-1.5 text-xs text-gray-600 line-clamp-2 leading-relaxed">
+                  {tool.description}
+                </p>
+              </div>
+              <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-blue-600">
+                Open {tool.shortTitle}
+                <ArrowRight className="h-3.5 w-3.5" />
+              </span>
+            </Link>
+          ))}
+        </div>
+
+        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-2xs">
+          <div className="flex items-center justify-between gap-4 mb-4">
+            <h3 className="text-base font-bold text-gray-900">
+              Recommended 3D &amp; AR Guides
+            </h3>
+            <Link
+              href="/guides"
+              className="text-xs font-bold text-blue-600 hover:text-blue-700 inline-flex items-center gap-1"
+            >
+              View all guides
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {relatedGuides.map((guide) => (
+              <Link
+                key={guide.slug}
+                href={`/guides/${guide.slug}`}
+                className="group rounded-xl border border-gray-100 bg-slate-50/70 p-4 hover:border-blue-200 hover:bg-blue-50/40 transition-colors"
+              >
+                <span className="text-[11px] font-semibold text-gray-500">
+                  {guide.category} · {guide.readTime}
+                </span>
+                <h4 className="mt-1 text-xs sm:text-sm font-bold text-gray-900 group-hover:text-blue-600 leading-snug">
+                  {guide.title}
+                </h4>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
     </div>

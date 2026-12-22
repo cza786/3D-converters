@@ -19,9 +19,16 @@ export function buildToolMetadata(
       canonical: path,
     },
     openGraph: {
-      title: `${config.title} | ${SITE_NAME}`,
+      type: 'website',
+      siteName: SITE_NAME,
+      title: `${title} | ${SITE_NAME}`,
       description: config.metaDescription,
       url: `${SITE_URL}${path}`,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${title} | ${SITE_NAME}`,
+      description: config.metaDescription,
     },
   };
 }

@@ -274,6 +274,50 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
       },
     ],
   },
+  {
+    slug: 'convert-obj-with-mtl-textures-to-glb',
+    title: 'How to Convert OBJ with MTL & Textures to GLB (Without Losing Materials)',
+    description:
+      'Step-by-step guide to converting Wavefront OBJ files with companion MTL materials and PNG/JPEG textures into a single binary GLB for Three.js, WebGL, and Shopify.',
+    category: 'OBJ to GLB Workflow',
+    readTime: '5 min read',
+    publishedAt: '2026-12-22',
+    updatedAt: '2026-12-22',
+    relatedToolHref: '/obj-to-glb',
+    relatedToolLabel: 'Open OBJ to GLB Converter',
+    sections: [
+      {
+        heading: 'Why OBJ Files Often Lose Textures During Conversion',
+        paragraphs: [
+          'Unlike binary GLB, a Wavefront .obj file only stores 3D vertex positions, UV coordinates, and normals. Material definitions live in a separate .mtl file, and surface images (diffuse, normal, roughness maps) are stored as external .png or .jpg files.',
+          'If you upload or select only the .obj file by itself, the converter cannot resolve the referenced materials and your exported model will appear plain gray.',
+        ],
+      },
+      {
+        heading: 'How to Package OBJ + MTL + Textures into One GLB',
+        paragraphs: [
+          'With Quick3DConvert, you can bundle everything into a single self-contained .glb file directly in your browser without uploading proprietary assets to any server.',
+        ],
+        bullets: [
+          'Select your .obj, its matching .mtl file, and all referenced texture images together in the file picker (or drag and drop them all at once).',
+          'Inspect the live WebGL preview to confirm diffuse colors, UV mapping, and vertex normals look right.',
+          'Choose a texture resolution cap (1024px is ideal for mobile web and Shopify) and export to binary .glb.',
+        ],
+      },
+      {
+        heading: 'Loading Your Converted GLB in Three.js or <model-viewer>',
+        paragraphs: [
+          'Once packaged as a binary .glb, your model loads in a single HTTP request with GPU-ready buffers and embedded textures:',
+        ],
+        codeSnippet: `import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+
+const loader = new GLTFLoader();
+loader.load('/models/converted-asset.glb', (gltf) => {
+  scene.add(gltf.scene);
+});`,
+      },
+    ],
+  },
 ];
 
 export function getGuideBySlug(slug: string): GuideArticle | undefined {

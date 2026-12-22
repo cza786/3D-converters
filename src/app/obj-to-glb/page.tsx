@@ -7,7 +7,7 @@ const config = TOOL_CONFIGS['obj-to-glb'];
 
 export const metadata: Metadata = buildToolMetadata(
   config,
-  'OBJ to GLB Converter — Free Browser 3D Optimizer'
+  'OBJ to GLB Converter — Free Online 3D Converter (No Upload)'
 );
 
 export default function ObjToGlbPage() {

@@ -100,7 +100,7 @@ export const TOOL_CONFIGS: Record<ToolId, ToolConfig> = {
     description:
       'Convert Wavefront OBJ meshes and their companion materials and textures into a single GLB for Three.js, WebGL, and games.',
     metaDescription:
-      'Free client-side OBJ to GLB converter. Convert Wavefront OBJ 3D meshes to binary GLB format directly in your browser. Fast, private, and SEO-ready.',
+      'Convert Wavefront OBJ + MTL textures to binary GLB online for free. 100% private client-side 3D converter in your browser for Three.js, WebGL, Blender & Shopify.',
     iconName: 'Box',
     highlights: [
       'Converts Wavefront OBJ to binary GLB',
@@ -150,6 +150,16 @@ export const TOOL_CONFIGS: Record<ToolId, ToolConfig> = {
         question: 'What if my OBJ references external MTL or image textures?',
         answer:
           'Select the referenced MTL files and texture images with your OBJ. If a companion file is missing, the workspace shows which file to add and lets you inspect the available geometry.',
+      },
+      {
+        question: 'Is there a file size limit or server upload when converting OBJ to GLB?',
+        answer:
+          'You can convert OBJ files up to 150 MB directly in your browser memory. Nothing is uploaded to any server, so your 3D models and textures remain 100% private.',
+      },
+      {
+        question: 'Will the converted GLB work in Shopify, Blender, and Unity?',
+        answer:
+          'Yes. The exported binary .glb follows the Khronos glTF 2.0 specification and imports cleanly into Shopify 3D/AR, Blender, Unity, Unreal Engine, Godot, and <model-viewer>.',
       },
     ],
   },

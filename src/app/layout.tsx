@@ -6,6 +6,7 @@ import Footer from '../components/Footer';
 import AdSenseScript from '../components/AdSenseScript';
 import AnalyticsScripts from '../components/AnalyticsScripts';
 import CookieConsent from '../components/CookieConsent';
+import JsonLd from '../components/JsonLd';
 import { SITE_NAME, SITE_URL } from '../lib/siteConfig';
 import './globals.css';
 
@@ -51,11 +52,28 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const websiteLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE_NAME,
+    url: SITE_URL,
+  };
+
+  const organizationLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: SITE_NAME,
+    url: SITE_URL,
+    logo: `${SITE_URL}/apple-icon.png`,
+  };
+
   return (
     <html lang="en" className="h-full antialiased">
       <body
         className={`${geistSans.variable} ${geistMono.variable} min-h-full flex flex-col bg-[#f8fafc] text-slate-900 font-sans`}
       >
+        <JsonLd data={websiteLd} />
+        <JsonLd data={organizationLd} />
         <AdSenseScript />
         <Header />
         <main className="flex-1">{children}</main>
