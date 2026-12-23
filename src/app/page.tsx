@@ -87,27 +87,51 @@ export default function HomePage() {
       <JsonLd data={websiteLd} />
       <JsonLd data={organizationLd} />
       {/* 1. Deep Midnight Navy Hero Section */}
-      <section className="w-full bg-[#0c1322] pt-14 pb-28 px-4 sm:px-6 lg:px-8 text-center text-white">
-        <div className="max-w-4xl mx-auto space-y-4">
-          <div className="inline-flex items-center gap-2 rounded-full border border-slate-700 bg-slate-900/70 px-3.5 py-1 text-xs font-semibold text-emerald-400">
+      <section className="relative overflow-hidden w-full bg-[#090f1d] bg-[radial-gradient(ellipse_at_top,_rgba(37,99,235,0.28),_transparent_55%),radial-gradient(ellipse_at_bottom_right,_rgba(16,185,129,0.16),_transparent_50%)] pt-16 pb-32 px-4 sm:px-6 lg:px-8 text-center text-white">
+        <div className="relative max-w-4xl mx-auto space-y-6">
+          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-1.5 text-xs font-semibold text-emerald-300 shadow-sm">
             <ShieldCheck className="h-3.5 w-3.5" />
             <span>100% Client-Side · Files Never Leave Your Browser</span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white leading-tight">
-            All Your 3D & AR File
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-white leading-[1.1]">
+            All Your 3D &amp; AR File
             <br />
-            Conversions In One Place
+            <span className="bg-gradient-to-r from-blue-400 via-cyan-300 to-emerald-400 bg-clip-text text-transparent">
+              Conversions In One Place
+            </span>
           </h1>
 
-          <p className="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto leading-relaxed">
+          <p className="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto leading-relaxed">
             Convert GLB to USDZ for Apple AR Quick Look, optimize Wavefront OBJ and Autodesk FBX models to binary GLB, and inspect meshes live in WebGL.
           </p>
+
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <Link
+              href="/obj-to-glb"
+              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-500 px-6 py-3 text-sm font-bold text-white shadow-[0_8px_24px_rgba(37,99,235,0.35)] transition-all active:scale-95"
+            >
+              <span>Convert OBJ to GLB</span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href="/3d-viewer"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/70 hover:bg-slate-800 px-6 py-3 text-sm font-semibold text-slate-200 transition-all"
+            >
+              <span>Open 3D Viewer</span>
+            </Link>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-2 text-xs text-slate-400 font-medium">
+            <span>✓ Zero Server Uploads</span>
+            <span>✓ Up to 150 MB Files</span>
+            <span>✓ Free · No Sign-up Required</span>
+          </div>
         </div>
       </section>
 
       {/* 2. Floating 6-Card Grid */}
-      <section id="tools" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-16 pb-12">
+      <section id="tools" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-20 pb-14">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {cards.map((card) => (
             <ToolCard key={card.id} card={card} />
@@ -128,9 +152,9 @@ export default function HomePage() {
       {/* 3. Feature Section: Desk Workplace Illustration + How It Works */}
       <section
         id="how-it-works"
-        className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-gray-200"
+        className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10"
       >
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+        <div className="rounded-3xl border border-gray-200/80 bg-white p-8 sm:p-10 shadow-[0_2px_16px_rgba(15,23,42,0.04)] grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
           <div className="md:col-span-5 flex justify-center">
             <DeskWorkplaceIllustration className="w-full max-w-sm" />
           </div>
@@ -201,7 +225,7 @@ export default function HomePage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {GUIDE_ARTICLES.map((article) => (
+          {GUIDE_ARTICLES.slice(0, 4).map((article) => (
             <Link
               key={article.slug}
               href={`/guides/${article.slug}`}

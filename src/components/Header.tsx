@@ -29,8 +29,8 @@ export default function Header() {
   const toolBreadcrumb = getToolBreadcrumb();
 
   return (
-    <header className="w-full bg-white border-b border-gray-100 shadow-2xs sticky top-0 z-40">
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+    <header className="w-full bg-white/85 backdrop-blur-md border-b border-gray-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.03)] sticky top-0 z-40">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Logo & Breadcrumb */}
         <div className="flex items-center gap-3">
           <Link href="/" className="flex items-center gap-2 group">
@@ -51,52 +51,64 @@ export default function Header() {
         {/* Desktop Navigation */}
         <nav
           aria-label="Main navigation"
-          className="hidden md:flex items-center gap-6 text-sm font-medium text-gray-600"
+          className="hidden md:flex items-center gap-1.5 text-sm font-medium text-gray-600"
         >
           <Link
             href="/glb-to-usdz"
-            className={`hover:text-gray-900 transition-colors ${
-              pathname === '/glb-to-usdz' ? 'text-blue-600 font-semibold' : ''
+            className={`rounded-lg px-3 py-1.5 transition-all ${
+              pathname === '/glb-to-usdz'
+                ? 'bg-blue-50 text-blue-700 font-semibold'
+                : 'hover:bg-gray-100/80 hover:text-gray-900'
             }`}
           >
             GLB to USDZ
           </Link>
           <Link
             href="/obj-to-glb"
-            className={`hover:text-gray-900 transition-colors ${
-              pathname === '/obj-to-glb' ? 'text-blue-600 font-semibold' : ''
+            className={`rounded-lg px-3 py-1.5 transition-all ${
+              pathname === '/obj-to-glb'
+                ? 'bg-blue-50 text-blue-700 font-semibold'
+                : 'hover:bg-gray-100/80 hover:text-gray-900'
             }`}
           >
             OBJ to GLB
           </Link>
           <Link
             href="/fbx-to-glb"
-            className={`hover:text-gray-900 transition-colors ${
-              pathname === '/fbx-to-glb' ? 'text-blue-600 font-semibold' : ''
+            className={`rounded-lg px-3 py-1.5 transition-all ${
+              pathname === '/fbx-to-glb'
+                ? 'bg-blue-50 text-blue-700 font-semibold'
+                : 'hover:bg-gray-100/80 hover:text-gray-900'
             }`}
           >
             FBX to GLB
           </Link>
           <Link
             href="/stl-to-glb"
-            className={`hover:text-gray-900 transition-colors ${
-              pathname === '/stl-to-glb' ? 'text-blue-600 font-semibold' : ''
+            className={`rounded-lg px-3 py-1.5 transition-all ${
+              pathname === '/stl-to-glb'
+                ? 'bg-blue-50 text-blue-700 font-semibold'
+                : 'hover:bg-gray-100/80 hover:text-gray-900'
             }`}
           >
             STL to GLB
           </Link>
           <Link
             href="/3d-viewer"
-            className={`hover:text-gray-900 transition-colors ${
-              pathname === '/3d-viewer' ? 'text-blue-600 font-semibold' : ''
+            className={`rounded-lg px-3 py-1.5 transition-all ${
+              pathname === '/3d-viewer'
+                ? 'bg-blue-50 text-blue-700 font-semibold'
+                : 'hover:bg-gray-100/80 hover:text-gray-900'
             }`}
           >
             3D Viewer
           </Link>
           <Link
             href="/guides"
-            className={`hover:text-gray-900 transition-colors ${
-              pathname?.startsWith('/guides') ? 'text-blue-600 font-semibold' : ''
+            className={`rounded-lg px-3 py-1.5 transition-all ${
+              pathname?.startsWith('/guides')
+                ? 'bg-blue-50 text-blue-700 font-semibold'
+                : 'hover:bg-gray-100/80 hover:text-gray-900'
             }`}
           >
             Guides

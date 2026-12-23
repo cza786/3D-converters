@@ -85,10 +85,10 @@ export default function ToolCard({ card }: Props) {
   return (
     <Link
       href={card.href}
-      className="group relative flex flex-col justify-between rounded-2xl border border-gray-100 bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.04)] transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_8px_24px_rgba(0,0,0,0.08)] hover:border-gray-200 min-h-[220px]"
+      className="group relative flex flex-col justify-between rounded-2xl border border-gray-200/80 bg-white p-6 shadow-[0_2px_10px_rgba(15,23,42,0.04)] transition-all duration-200 hover:-translate-y-1.5 hover:shadow-[0_14px_30px_rgba(15,23,42,0.09)] hover:border-blue-200 min-h-[228px]"
     >
       {/* Top Section with Illustration and Badge */}
-      <div className="flex items-start justify-between">
+      <div className="flex items-start justify-between gap-3">
         <div className="flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
           {getIllustration()}
         </div>
@@ -96,11 +96,11 @@ export default function ToolCard({ card }: Props) {
       </div>
 
       {/* Bottom Text Section */}
-      <div className="mt-4">
-        <h3 className="text-base font-bold text-gray-900 group-hover:text-blue-600 transition-colors">
+      <div className="mt-5">
+        <h3 className="text-base font-extrabold tracking-tight text-gray-900 group-hover:text-blue-600 transition-colors">
           {card.title}
         </h3>
-        <p className="mt-1 text-xs text-gray-500 leading-relaxed line-clamp-2">
+        <p className="mt-1.5 text-xs text-gray-600 leading-relaxed line-clamp-2">
           {card.subtitle}
         </p>
       </div>

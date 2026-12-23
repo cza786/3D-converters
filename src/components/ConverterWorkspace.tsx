@@ -335,16 +335,16 @@ export default function ConverterWorkspace({ config }: Props) {
         onClick={() => {
           if (!isBusy) fileInputRef.current?.click();
         }}
-        className={`w-full rounded-2xl border-2 border-dashed bg-white p-8 text-center cursor-pointer transition-all shadow-2xs ${
+        className={`group w-full rounded-2xl border-2 border-dashed bg-white p-8 sm:p-10 text-center cursor-pointer transition-all duration-200 shadow-[0_2px_10px_rgba(15,23,42,0.03)] ${
           isDragOver
-            ? 'border-blue-500 bg-blue-50/50 scale-[1.005]'
-            : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50/50'
+            ? 'border-blue-500 bg-blue-50/60 scale-[1.005] shadow-[0_8px_24px_rgba(37,99,235,0.12)]'
+            : 'border-gray-200 hover:border-blue-400 hover:bg-slate-50/70'
         }`}
       >
-        <div className="flex flex-col items-center justify-center space-y-2">
-          <div className="text-gray-800 mb-1">
+        <div className="flex flex-col items-center justify-center space-y-2.5">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 ring-1 ring-blue-100 mb-1 transition-transform duration-200 group-hover:scale-105">
             <svg
-              className="h-9 w-9 text-gray-800"
+              className="h-6 w-6"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -389,7 +389,7 @@ export default function ConverterWorkspace({ config }: Props) {
                 e.stopPropagation();
                 fileInputRef.current?.click();
               }}
-              className="rounded-lg bg-[#0f172a] hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm px-6 py-2 shadow-xs transition-all active:scale-95"
+              className="rounded-xl bg-[#0f172a] hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm px-6 py-2.5 shadow-sm transition-all active:scale-95"
             >
               {supportsCompanions ? 'Choose Files' : 'Choose File'}
             </button>
@@ -401,7 +401,7 @@ export default function ConverterWorkspace({ config }: Props) {
                 e.stopPropagation();
                 handleLoadSample();
               }}
-              className="text-xs text-blue-600 hover:text-blue-800 font-semibold underline ml-1"
+              className="rounded-xl border border-blue-200 bg-blue-50/70 hover:bg-blue-100/80 text-xs text-blue-700 font-semibold px-4 py-2.5 transition-colors"
             >
               Try Sample Model
             </button>
@@ -426,7 +426,7 @@ export default function ConverterWorkspace({ config }: Props) {
 
         {/* Right Column: Optimizer & Target */}
         <div className="lg:col-span-4 flex flex-col gap-4">
-          <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-xs space-y-4">
+          <div className="rounded-2xl border border-gray-200/80 bg-white p-6 shadow-[0_2px_12px_rgba(15,23,42,0.04)] space-y-4">
             <h3 className="text-base font-bold text-gray-900">
               Optimizer & Target
             </h3>
